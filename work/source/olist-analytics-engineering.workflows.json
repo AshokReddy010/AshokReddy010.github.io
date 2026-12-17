@@ -3,5 +3,10 @@
   "CI",
   "Runs every test on every push and pull request.",
   "On every push"
+ ],
+ [
+  "Deploy",
+  "On every push to main that passes CI: build the production image, publish it to GitHub Container Registry (ghcr.io), then ask Render to redeploy the live demo from the new image. The Render step runs only when the RENDER_DEPLOY_HOOK secret is set (see docs/RUNBOOK.md).",
+  "On every push"
  ]
 ]

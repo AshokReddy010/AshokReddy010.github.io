@@ -1,14 +1,98 @@
-# Olist Analytics Engineering (dbt + DuckDB)
+# Olist Analytics Engineering
 
 [![CI](https://github.com/AshokReddy010/olist-analytics-engineering/actions/workflows/ci.yml/badge.svg)](https://github.com/AshokReddy010/olist-analytics-engineering/actions/workflows/ci.yml)
+[![Deploy](https://github.com/AshokReddy010/olist-analytics-engineering/actions/workflows/deploy.yml/badge.svg)](https://github.com/AshokReddy010/olist-analytics-engineering/actions/workflows/deploy.yml)
 
-An end-to-end analytics engineering project on the public Olist e-commerce and marketing funnel datasets. Raw CSV files are modelled with dbt into tested, documented tables in DuckDB, then used for a Power BI dashboard and a lead-scoring model.
+An end-to-end analytics engineering project on the public Olist e-commerce and marketing-funnel datasets: raw CSV files
+are modelled with dbt into a tested star schema in DuckDB, metrics are defined once in the dbt semantic layer
+(MetricFlow), and a FastAPI service serves them to **Olist Marketplace Intelligence**, a 13-page React and TypeScript
+app for running the marketplace: sales, orders, delivery, sellers, customers, products, reviews, seller acquisition
+with a live lead-scoring model, a forecast and what-if, the metrics catalog and the data-quality results. A static
+dashboard and a Power BI report read the same marts.
 
-Everything runs on a laptop with no cloud account: clone, install, `dbt build`.
+**▶ [Live app](https://olist-analytics-engineering.onrender.com)** ·
+[API docs](https://olist-analytics-engineering.onrender.com/docs) ·
+[Static dashboard](https://ashokreddy010.github.io/olist-analytics-engineering/) ·
+[dbt docs and lineage](https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html) ·
+[Design document](docs/DESIGN.md) · [Runbook](docs/RUNBOOK.md)
 
-**▶ [Interactive dashboard](https://ashokreddy010.github.io/olist-analytics-engineering/)** (a web version of the findings, built from the marts by `scripts/export_web.py`) · [dbt docs and lineage](https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html)
+> The live app runs on Render's free tier: after 15 minutes without visitors the first page load takes about a
+> minute while the server wakes up.
 
-One more finding the web dashboard adds: delivery against the promised date drives reviews. Orders that arrive early average about 4.3 stars with 7% one-star reviews; orders four or more days late average 1.9 stars, and 65% of their reviews are one star.
+![Olist Marketplace Intelligence: the overview page](docs/images/overview.png)
+
+| | |
+|:--|:--|
+| Warehouse | dbt Core 1.12 on DuckDB: 31 models in staging, intermediate and mart layers, a star schema with a date dimension |
+| History | A dbt snapshot and a type 2 slowly changing dimension; sales join the seller version valid on the order date |
+| Quality | 112 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting |
+| Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
+| Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 38 API tests, a read-only DuckDB serving database |
+| App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests |
+| Delivery | GitHub Actions: lint, build and test, end-to-end tests, Docker image, publish to GitHub Container Registry, deploy to Render on every merge |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    raw[10 Olist CSV files] --> stg[staging<br/>11 views]
+    seed[seller change feed<br/>seed, simulated] --> stg
+    stg --> snap[(snap_sellers<br/>dbt snapshot)]
+    stg --> int[intermediate<br/>6 views]
+    int --> marts[marts<br/>facts and dimensions]
+    snap --> scd[dim_sellers_history<br/>SCD2]
+    scd --> marts
+    marts --> sem[semantic layer<br/>MetricFlow, 13 metrics]
+    sem --> store[build_metric_store.py]
+    marts --> store
+    store --> serving[(serving DuckDB<br/>read-only)]
+    serving --> api[FastAPI<br/>40 endpoints]
+    api --> ui[React app<br/>13 pages]
+    ui --> render[Render<br/>live demo]
+    marts --> web[Static dashboard]
+    marts --> pbi[Power BI]
+```
+
+The warehouse and the API are deliberately separate. The pipeline writes one small read-only file; the API only ever
+reads it, so it needs no dbt, no warehouse credentials and no MetricFlow at run time. See
+[docs/DESIGN.md](docs/DESIGN.md) for the reasoning and the trade-offs, and [docs/adr](docs/adr) for each decision.
+
+## A tour of the app
+
+| | |
+|:--|:--|
+| ![Delivery](docs/images/delivery.png) | ![Order detail](docs/images/order-detail.png) |
+| **Delivery** (dark theme): days to deliver by state on a Brazil tile map (click a state to filter every page) and a seller-to-customer route matrix. | **Order detail**: the delivery timeline against the promised date, the items and their sellers, and the customer's review. |
+| ![Sellers](docs/images/sellers.png) | ![Customers](docs/images/customers.png) |
+| **Seller scorecard**: every seller against four marketplace standards, with drill-down, side-by-side compare and the SCD2 profile history. | **Customers**: RFM segments with a recommended action each, cohort retention, and new against returning buyers. |
+| ![Lead scoring](docs/images/lead-scoring.png) | ![Forecast](docs/images/forecast.png) |
+| **Seller acquisition**: the funnel by channel and a lead-scoring model served live, with its lift on leads it never saw. | **Forecast and what-if**: a damped-trend revenue forecast with its back-tested error, and a slider for faster or slower delivery. |
+| ![Metrics catalog](docs/images/metrics-catalog.png) | ![Data quality](docs/images/data-quality.png) |
+| **Metrics catalog**: each semantic-layer metric with its definition, values at any grain and split, and the SQL MetricFlow generated. | **Data quality**: the results of the dbt build behind the data, the model catalog and an interactive lineage graph. |
+
+Every page responds to the same global filters (period, customer state, product category, payment type), which live
+in the URL so any view can be shared. Ctrl+K searches orders, sellers, customers, products, categories, states and
+metrics. The app works on phones too:
+
+<img src="docs/images/phone.png" alt="The delivery page on a phone" width="260">
+
+## Testing and quality gates
+
+Every pull request and every merge to `main` runs all of this in GitHub Actions; nothing deploys unless it passes.
+
+| Layer | What runs | Count |
+|:--|:--|--:|
+| Data | dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history | 112 + 4 |
+| Contracts | enforced dbt model contracts; the semantic layer validated against the warehouse | 3 models |
+| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint | 38 |
+| Types | the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed | 1 check |
+| App | ESLint, strict `tsc`, Vitest unit tests | 7 |
+| End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports) | 48 |
+| Image | the production image is built, started read-only as a non-root user, and checked over HTTP | 1 |
+
+Before release the live site was also checked directly: 3,825 requests covering every filter value and 150 random
+combinations (no failures, median 0.40 s on the free instance), more than 3,000 deliberately malformed inputs (none
+caused a server error), and the full Playwright suite against the deployed URL.
 
 ## What it answers
 
@@ -59,63 +143,156 @@ The project has 80 dbt tests. Three are set to warn rather than fail, because th
 | Payments reconcile to order value | 249 of 98,665 orders (0.25%) differ by more than 1.00, a net difference of 2,870.39. |
 | Days to close is not negative | 1 of 842 signed leads has a close date 2 days before its first contact date. |
 
-## How it is built
+## The data model
 
 ```
-data/raw (10 CSV files)
-   └─ staging        10 views   rename, cast types, clean keys
-       └─ intermediate  6 views   sum order items and payments, latest review, join
-           └─ marts         8 tables  facts, dimensions and reporting tables
+data/raw (10 CSV files) + seeds/seller_changes.csv
+   └─ staging        11 views    rename, cast types, clean keys
+       ├─ snapshots   snap_sellers   type 2 history of each seller's location
+       └─ intermediate  6 views     sum order items and payments, latest review, join
+           └─ marts       10 tables   facts, dimensions and reporting tables
 ```
 
-| Mart | Rows | What it is |
+| Mart | Grain | Notes |
+|:--|:--|:--|
+| `fct_orders` | one row per order | Incremental with a 3-day lookback; `on_schema_change: fail` |
+| `fct_order_items` | one row per item sold | Point-in-time join to the seller version valid on the order date |
+| `dim_customers` | one row per person | Enforced contract; cohort month, lifetime value, repeat flag |
+| `dim_sellers_history` | one row per seller version | SCD2 with surrogate key, `valid_from` / `valid_to`, `is_current` |
+| `dim_date` | one row per day, 2016 to 2019 | Conformed date dimension and the semantic layer's time spine |
+| `dim_products`, `dim_sellers` | one row per product / seller | |
+| `fct_lead_funnel` | one row per marketing lead | Lead, signed seller, first sale |
+| `mart_funnel_by_origin` | one row per channel | Enforced contract; feeds the API and Power BI |
+| `mart_cohort_retention` | cohort month by months since | |
+
+### Slowly changing dimension (SCD2)
+
+The public files are a single snapshot, so the project adds a **simulated, clearly labelled** change feed
+(`scripts/simulate_seller_changes.py`): 3% of sellers relocate in each of two dated batches. `scripts/replay_history.sh`
+snapshots the seller table after each batch, the way a nightly `dbt snapshot` would in production. The result:
+
+- 3,095 sellers, 184 later versions; `valid_from` / `valid_to` ranges are tested to never overlap or leave gaps.
+- Every one of the 112,650 sales joins exactly one seller version.
+- **868 sales** would be reported in the wrong state if they were joined to the seller's current location instead
+  of the location on the order date. That is the error SCD2 prevents.
+
+### Tests
+
+| Kind | Count | Examples |
 |:--|--:|:--|
-| `fct_orders` | 99,441 | One row per order, with order number per customer. Incremental with a 3-day lookback. |
-| `fct_order_items` | | One row per item sold |
-| `dim_customers` | 96,096 | One row per customer, with cohort month, lifetime value and repeat flag |
-| `dim_products`, `dim_sellers` | | Product and seller attributes |
-| `fct_lead_funnel` | 8,000 | One row per marketing lead, from first contact to first sale |
-| `mart_funnel_by_origin` | 10 | Funnel counts and close rate per channel |
-| `mart_cohort_retention` | 220 | Retention by first-order month and months since |
+| Data tests | 112 | keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps |
+| Reconciliation (of the 112) | 4 | item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test `reconciles_to`) |
+| Unit tests | 4 | funnel flags, the repeat-customer rule, SCD2 validity, the incremental 3-day lookback |
+| Contracts | 3 models | `dim_customers`, `mart_funnel_by_origin`, `dim_date`: names and types enforced at build time |
+| API tests | 38 | status codes, response shapes, filtering, validation, caching headers, and checks against the real build |
 
-- **Tests:** unique and not-null keys, relationships between tables, accepted values, `dbt_utils` checks, and a custom reconciliation test in `tests/`.
-- **CI:** GitHub Actions runs `dbt build` on every push, then builds `fct_orders` a second time to prove the incremental logic works.
-- **Dashboard:** `dashboard/olist_dashboard.pbix` (Power BI) with a custom theme and DAX measures.
+Three tests are set to warn rather than fail, because they describe real problems in the source data that are worth
+reporting, not hiding:
+
+| Check | Result |
+|:--|:--|
+| Every product category has an English translation | 2 categories are missing from the translation file (13 products). The model falls back to the Portuguese name. |
+| Payments reconcile to order value | 249 of 98,665 orders (0.25%) differ by more than 1.00, a net difference of 2,870.39. |
+| Days to close is not negative | 1 of 842 signed leads has a close date 2 days before its first contact date. |
+
+## Semantic layer and API
+
+Metrics live in `models/semantic/` and are validated against the warehouse by `mf validate-configs` in CI:
+
+| Metric | Type | Definition |
+|:--|:--|:--|
+| `revenue` | simple | items plus freight on orders that were not cancelled |
+| `orders`, `customers_ordering` | simple | valid orders; distinct people ordering |
+| `average_order_value` | ratio | revenue / orders |
+| `late_delivery_rate` | ratio | late deliveries / delivered orders |
+| `average_review_score` | ratio | review score total / reviewed orders |
+| `cumulative_revenue` | cumulative | running total of revenue |
+| `revenue_growth_mom` | derived | revenue against the same metric one month earlier |
+| `leads`, `closed_leads` | simple | marketing leads; leads that signed as sellers |
+| `lead_close_rate`, `seller_activation_rate` | ratio | signed / leads; sold at least once / signed |
+| `average_days_to_close` | ratio | days from first contact to signing |
+
+`scripts/build_metric_store.py` asks MetricFlow for every metric by month, quarter and year, with and without each
+breakdown, and stores the answers (10,035 values) and the SQL MetricFlow generates in `serving/olist_serving.duckdb`.
+
+The API has 40 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
+funnel, forecast, metrics, quality, search). Every list endpoint takes the same global filters (`start`, `end`,
+`state`, `category`, `payment_type`); the full reference is at `/docs` and in the app's About page. A few examples:
+
+| Endpoint | Returns |
+|:--|:--|
+| `GET /api/overview/kpis` | eight headline figures against the previous period, or a flag when that period is too thin to compare |
+| `GET /api/orders?q=&status=&late_only=&sort=&limit=&offset=` | order search with server-side filters, sorting and paging |
+| `GET /api/sellers/scorecard` | every seller against the four marketplace standards |
+| `GET /api/delivery/routes` | average days and late rate from each seller state to each customer state |
+| `POST /api/lead-score` | a new lead's model score, decile and that decile's observed close rate |
+| `GET /api/whatif/delivery?shift_days=` | expected reviews and late rate if every delivery moved by n days |
+| `GET /api/metrics/{name}/values` | semantic-layer values at any grain, optionally broken down |
+
+Integration tests run against the real build and check that the numbers hold together: overview revenue and orders
+reconcile exactly to the semantic layer, split series add up to the total, filters narrow, sorts sort.
+
+**The app** (`web/`) is served by the same service. Global filters live in the URL, so any view can be shared;
+Ctrl+K searches orders, sellers, customers, products, categories, states and metrics. Its TypeScript types are
+generated from the API's OpenAPI spec, and CI fails if they drift, so a backend change that would break a page breaks
+the build instead. Responses carry `x-request-id`, `server-timing` and `cache-control` headers; the database is
+opened read-only; the container runs as a non-root user with a read-only file system.
 
 ## Run it yourself
 
-Needs Python 3.10 or newer. Commands are for Windows CMD.
+Needs Python 3.10 or newer (3.12 recommended).
 
-```
+```bash
 git clone https://github.com/AshokReddy010/olist-analytics-engineering.git
 cd olist-analytics-engineering
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
 dbt deps
-dbt build
+./scripts/replay_history.sh                             # Windows: scripts\replay_history.cmd
+python scripts/build_metric_store.py
+cd web && npm ci && npm run build && cd ..               # Node 22; the API serves web/dist
+uvicorn api.main:app --reload                           # http://localhost:8000
 ```
 
-Expected result: `PASS=101 WARN=3 ERROR=0 TOTAL=104`.
+To work on the app with hot reload, run `npm run dev` in `web/` (it proxies `/api` to port 8000). Checks:
+`npm run lint`, `npm run typecheck`, `npm test`, and `npx playwright test` against a running server. After changing
+the API, run `python scripts/export_openapi.py` and `npm run gen:api`.
 
-Optional extras:
+Or run the production image: `docker compose up --build`, then open http://localhost:7860.
 
+Common tasks are in the `Makefile` (`make build`, `make test`, `make lint`, `make api`). Run a metric yourself:
+
+```bash
+mf query --metrics revenue,average_order_value --group-by metric_time__quarter,order__customer_state
 ```
-pip install scikit-learn pandas tabulate
-python scripts\lead_scoring.py
-python scripts\export_marts.py
-```
 
-`lead_scoring.py` writes its results to `analysis/`. `export_marts.py` writes CSV files to `exports/` for Power BI.
+Optional: `python scripts/lead_scoring.py` (writes `analysis/`) and `python scripts/export_marts.py` (CSV files for
+Power BI in `exports/`).
+
+## Repository layout
+
+| Path | What it holds |
+|:--|:--|
+| `models/` | staging, intermediate, marts, the semantic layer and unit tests |
+| `snapshots/`, `seeds/`, `macros/`, `tests/` | dbt snapshot, the simulated change feed, macros and a custom generic test, singular tests |
+| `api/` | FastAPI service: routers, shared filters, response schemas and the API tests |
+| `web/` | the React and TypeScript app, its unit tests and Playwright end-to-end tests |
+| `scripts/` | history replay, serving-database build, exports and lead scoring |
+| `docs/` | design document, architecture decision records, runbook |
+| `dashboard/`, `site/` | Power BI file; the static dashboard and dbt docs published on GitHub Pages |
+| `.github/` | CI and deploy workflows, pull request and issue templates, code owners |
 
 ## Tools
 
-dbt-core, dbt-duckdb, DuckDB, dbt_utils, SQL, Python (pandas, scikit-learn), Power BI (DAX), GitHub Actions.
+dbt Core, dbt-duckdb, DuckDB, dbt_utils, MetricFlow (dbt semantic layer), SQL, Python (pandas, scikit-learn),
+FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX).
 
 ## Data
 
-[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and [Marketing Funnel by Olist](https://www.kaggle.com/datasets/olistbr/marketing-funnel-olist), both from Kaggle. Orders run from 2016 to 2018; marketing leads from June 2017 to May 2018.
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and
+[Marketing Funnel by Olist](https://www.kaggle.com/datasets/olistbr/marketing-funnel-olist), both from Kaggle. Orders
+run from 2016 to 2018; marketing leads from June 2017 to May 2018. The seller relocations in `seeds/` are simulated.
 
 ## Author
 
-Ashok Reddy Bhimavarapu · [Portfolio](https://ashokreddy010.github.io) · [LinkedIn](https://www.linkedin.com/in/ashokreddy1)
+Ashok Reddy Bhimavarapu · [LinkedIn](https://www.linkedin.com/in/ashokreddy1) · [GitHub](https://github.com/AshokReddy010)

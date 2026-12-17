@@ -235,13 +235,173 @@ fetch("data/olist.json").then((r) => r.json()).then((d) => {
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
-<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-it-answers">What it answers</a></li><li><a href="#wk-findings">Findings</a></li><li><a href="#wk-data-quality-checks-that-found-something">Data quality checks that found something</a></li><li><a href="#wk-how-it-is-built">How it is built</a></li><li><a href="#wk-run-it-yourself">Run it yourself</a></li><li><a href="#wk-tools">Tools</a></li><li><a href="#wk-data">Data</a></li></ol>
-<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li></ul></div>
+<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-architecture">Architecture</a></li><li><a href="#wk-a-tour-of-the-app">A tour of the app</a></li><li><a href="#wk-testing-and-quality-gates">Testing and quality gates</a></li><li><a href="#wk-what-it-answers">What it answers</a></li><li><a href="#wk-findings">Findings</a></li><li><a href="#wk-data-quality-checks-that-found-something">Data quality checks that found something</a></li><li><a href="#wk-the-data-model">The data model</a></li><li><a href="#wk-semantic-layer-and-api">Semantic layer and API</a></li><li><a href="#wk-run-it-yourself">Run it yourself</a></li><li><a href="#wk-repository-layout">Repository layout</a></li><li><a href="#wk-tools">Tools</a></li><li><a href="#wk-data">Data</a></li></ol>
+<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Deploy</b><span class="when">On every push</span><span>On every push to main that passes CI: build the production image, publish it to GitHub Container Registry (ghcr.io), then ask Render to redeploy the live demo from the new image. The Render step runs only when the RENDER_DEPLOY_HOOK secret is set (see docs/RUNBOOK.md).</span></li></ul></div>
 <a class="wk-btn" href="https://github.com/AshokReddy010/olist-analytics-engineering" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
-<article class="wk-prose"><p>An end-to-end analytics engineering project on the public Olist e-commerce and marketing funnel datasets. Raw CSV files are modelled with dbt into tested, documented tables in DuckDB, then used for a Power BI dashboard and a lead-scoring model.</p>
-<p>Everything runs on a laptop with no cloud account: clone, install, <code>dbt build</code>.</p>
-<p><strong>▶ <a href="https://ashokreddy010.github.io/olist-analytics-engineering/">Interactive dashboard</a></strong> (a web version of the findings, built from the marts by <code>scripts/export_web.py</code>) · <a href="https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html">dbt docs and lineage</a></p>
-<p>One more finding the web dashboard adds: delivery against the promised date drives reviews. Orders that arrive early average about 4.3 stars with 7% one-star reviews; orders four or more days late average 1.9 stars, and 65% of their reviews are one star.</p>
+<article class="wk-prose"><p>An end-to-end analytics engineering project on the public Olist e-commerce and marketing-funnel datasets: raw CSV files
+are modelled with dbt into a tested star schema in DuckDB, metrics are defined once in the dbt semantic layer
+(MetricFlow), and a FastAPI service serves them to <strong>Olist Marketplace Intelligence</strong>, a 13-page React and TypeScript
+app for running the marketplace: sales, orders, delivery, sellers, customers, products, reviews, seller acquisition
+with a live lead-scoring model, a forecast and what-if, the metrics catalog and the data-quality results. A static
+dashboard and a Power BI report read the same marts.</p>
+<p><strong>▶ <a href="https://olist-analytics-engineering.onrender.com">Live app</a></strong> ·
+<a href="https://olist-analytics-engineering.onrender.com/docs">API docs</a> ·
+<a href="https://ashokreddy010.github.io/olist-analytics-engineering/">Static dashboard</a> ·
+<a href="https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html">dbt docs and lineage</a> ·
+<a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/DESIGN.md">Design document</a> · <a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/RUNBOOK.md">Runbook</a></p>
+<blockquote>
+<p>The live app runs on Render's free tier: after 15 minutes without visitors the first page load takes about a
+minute while the server wakes up.</p>
+</blockquote>
+<figure><img loading="lazy" alt="Olist Marketplace Intelligence: the overview page" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/overview.png" /></figure>
+<div class="wk-table"><table>
+
+<tbody>
+<tr>
+<td style="text-align: left;">Warehouse</td>
+<td style="text-align: left;">dbt Core 1.12 on DuckDB: 31 models in staging, intermediate and mart layers, a star schema with a date dimension</td>
+</tr>
+<tr>
+<td style="text-align: left;">History</td>
+<td style="text-align: left;">A dbt snapshot and a type 2 slowly changing dimension; sales join the seller version valid on the order date</td>
+</tr>
+<tr>
+<td style="text-align: left;">Quality</td>
+<td style="text-align: left;">112 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting</td>
+</tr>
+<tr>
+<td style="text-align: left;">Metrics</td>
+<td style="text-align: left;">13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Serving</td>
+<td style="text-align: left;">FastAPI with 40 typed endpoints in 13 routers and shared global filters, 38 API tests, a read-only DuckDB serving database</td>
+</tr>
+<tr>
+<td style="text-align: left;">App</td>
+<td style="text-align: left;">React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests</td>
+</tr>
+<tr>
+<td style="text-align: left;">Delivery</td>
+<td style="text-align: left;">GitHub Actions: lint, build and test, end-to-end tests, Docker image, publish to GitHub Container Registry, deploy to Render on every merge</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wk-architecture">Architecture</h3>
+<pre><code class="language-mermaid">flowchart LR
+    raw[10 Olist CSV files] --&gt; stg[staging&lt;br/&gt;11 views]
+    seed[seller change feed&lt;br/&gt;seed, simulated] --&gt; stg
+    stg --&gt; snap[(snap_sellers&lt;br/&gt;dbt snapshot)]
+    stg --&gt; int[intermediate&lt;br/&gt;6 views]
+    int --&gt; marts[marts&lt;br/&gt;facts and dimensions]
+    snap --&gt; scd[dim_sellers_history&lt;br/&gt;SCD2]
+    scd --&gt; marts
+    marts --&gt; sem[semantic layer&lt;br/&gt;MetricFlow, 13 metrics]
+    sem --&gt; store[build_metric_store.py]
+    marts --&gt; store
+    store --&gt; serving[(serving DuckDB&lt;br/&gt;read-only)]
+    serving --&gt; api[FastAPI&lt;br/&gt;40 endpoints]
+    api --&gt; ui[React app&lt;br/&gt;13 pages]
+    ui --&gt; render[Render&lt;br/&gt;live demo]
+    marts --&gt; web[Static dashboard]
+    marts --&gt; pbi[Power BI]
+</code></pre>
+<p>The warehouse and the API are deliberately separate. The pipeline writes one small read-only file; the API only ever
+reads it, so it needs no dbt, no warehouse credentials and no MetricFlow at run time. See
+<a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/DESIGN.md">docs/DESIGN.md</a> for the reasoning and the trade-offs, and <a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/adr">docs/adr</a> for each decision.</p>
+<h3 id="wk-a-tour-of-the-app">A tour of the app</h3>
+<div class="wk-table"><table>
+
+<tbody>
+<tr>
+<td style="text-align: left;"><img loading="lazy" alt="Delivery" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/delivery.png" /></td>
+<td style="text-align: left;"><img loading="lazy" alt="Order detail" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/order-detail.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Delivery</strong> (dark theme): days to deliver by state on a Brazil tile map (click a state to filter every page) and a seller-to-customer route matrix.</td>
+<td style="text-align: left;"><strong>Order detail</strong>: the delivery timeline against the promised date, the items and their sellers, and the customer's review.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><img loading="lazy" alt="Sellers" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/sellers.png" /></td>
+<td style="text-align: left;"><img loading="lazy" alt="Customers" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/customers.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Seller scorecard</strong>: every seller against four marketplace standards, with drill-down, side-by-side compare and the SCD2 profile history.</td>
+<td style="text-align: left;"><strong>Customers</strong>: RFM segments with a recommended action each, cohort retention, and new against returning buyers.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><img loading="lazy" alt="Lead scoring" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/lead-scoring.png" /></td>
+<td style="text-align: left;"><img loading="lazy" alt="Forecast" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/forecast.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Seller acquisition</strong>: the funnel by channel and a lead-scoring model served live, with its lift on leads it never saw.</td>
+<td style="text-align: left;"><strong>Forecast and what-if</strong>: a damped-trend revenue forecast with its back-tested error, and a slider for faster or slower delivery.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><img loading="lazy" alt="Metrics catalog" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/metrics-catalog.png" /></td>
+<td style="text-align: left;"><img loading="lazy" alt="Data quality" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/data-quality.png" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Metrics catalog</strong>: each semantic-layer metric with its definition, values at any grain and split, and the SQL MetricFlow generated.</td>
+<td style="text-align: left;"><strong>Data quality</strong>: the results of the dbt build behind the data, the model catalog and an interactive lineage graph.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every page responds to the same global filters (period, customer state, product category, payment type), which live
+in the URL so any view can be shared. Ctrl+K searches orders, sellers, customers, products, categories, states and
+metrics. The app works on phones too:</p>
+<figure><img loading="lazy" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/phone.png" alt="The delivery page on a phone" width="260"></figure>
+<h3 id="wk-testing-and-quality-gates">Testing and quality gates</h3>
+<p>Every pull request and every merge to <code>main</code> runs all of this in GitHub Actions; nothing deploys unless it passes.</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Layer</th>
+<th style="text-align: left;">What runs</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Data</td>
+<td style="text-align: left;">dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history</td>
+<td style="text-align: right;">112 + 4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Contracts</td>
+<td style="text-align: left;">enforced dbt model contracts; the semantic layer validated against the warehouse</td>
+<td style="text-align: right;">3 models</td>
+</tr>
+<tr>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint</td>
+<td style="text-align: right;">38</td>
+</tr>
+<tr>
+<td style="text-align: left;">Types</td>
+<td style="text-align: left;">the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed</td>
+<td style="text-align: right;">1 check</td>
+</tr>
+<tr>
+<td style="text-align: left;">App</td>
+<td style="text-align: left;">ESLint, strict <code>tsc</code>, Vitest unit tests</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: left;">End to end</td>
+<td style="text-align: left;">Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports)</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td style="text-align: left;">Image</td>
+<td style="text-align: left;">the production image is built, started read-only as a non-root user, and checked over HTTP</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before release the live site was also checked directly: 3,825 requests covering every filter value and 150 random
+combinations (no failures, median 0.40 s on the free instance), more than 3,000 deliberately malformed inputs (none
+caused a server error), and the full Playwright suite against the deployed URL.</p>
 <h3 id="wk-what-it-answers">What it answers</h3>
 <ol>
 <li><strong>Seller acquisition:</strong> which marketing channels bring leads that actually sign as sellers, and how many of those go on to make a sale?</li>
@@ -323,84 +483,324 @@ fetch("data/olist.json").then((r) => r.json()).then((d) => {
 </tr>
 </tbody>
 </table></div>
-<h3 id="wk-how-it-is-built">How it is built</h3>
-<pre><code>data/raw (10 CSV files)
-   └─ staging        10 views   rename, cast types, clean keys
-       └─ intermediate  6 views   sum order items and payments, latest review, join
-           └─ marts         8 tables  facts, dimensions and reporting tables
+<h3 id="wk-the-data-model">The data model</h3>
+<pre><code>data/raw (10 CSV files) + seeds/seller_changes.csv
+   └─ staging        11 views    rename, cast types, clean keys
+       ├─ snapshots   snap_sellers   type 2 history of each seller's location
+       └─ intermediate  6 views     sum order items and payments, latest review, join
+           └─ marts       10 tables   facts, dimensions and reporting tables
 </code></pre>
 <div class="wk-table"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Mart</th>
-<th style="text-align: right;">Rows</th>
-<th style="text-align: left;">What it is</th>
+<th style="text-align: left;">Grain</th>
+<th style="text-align: left;">Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>fct_orders</code></td>
-<td style="text-align: right;">99,441</td>
-<td style="text-align: left;">One row per order, with order number per customer. Incremental with a 3-day lookback.</td>
+<td style="text-align: left;">one row per order</td>
+<td style="text-align: left;">Incremental with a 3-day lookback; <code>on_schema_change: fail</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>fct_order_items</code></td>
-<td style="text-align: right;"></td>
-<td style="text-align: left;">One row per item sold</td>
+<td style="text-align: left;">one row per item sold</td>
+<td style="text-align: left;">Point-in-time join to the seller version valid on the order date</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>dim_customers</code></td>
-<td style="text-align: right;">96,096</td>
-<td style="text-align: left;">One row per customer, with cohort month, lifetime value and repeat flag</td>
+<td style="text-align: left;">one row per person</td>
+<td style="text-align: left;">Enforced contract; cohort month, lifetime value, repeat flag</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dim_sellers_history</code></td>
+<td style="text-align: left;">one row per seller version</td>
+<td style="text-align: left;">SCD2 with surrogate key, <code>valid_from</code> / <code>valid_to</code>, <code>is_current</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dim_date</code></td>
+<td style="text-align: left;">one row per day, 2016 to 2019</td>
+<td style="text-align: left;">Conformed date dimension and the semantic layer's time spine</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>dim_products</code>, <code>dim_sellers</code></td>
-<td style="text-align: right;"></td>
-<td style="text-align: left;">Product and seller attributes</td>
+<td style="text-align: left;">one row per product / seller</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>fct_lead_funnel</code></td>
-<td style="text-align: right;">8,000</td>
-<td style="text-align: left;">One row per marketing lead, from first contact to first sale</td>
+<td style="text-align: left;">one row per marketing lead</td>
+<td style="text-align: left;">Lead, signed seller, first sale</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>mart_funnel_by_origin</code></td>
-<td style="text-align: right;">10</td>
-<td style="text-align: left;">Funnel counts and close rate per channel</td>
+<td style="text-align: left;">one row per channel</td>
+<td style="text-align: left;">Enforced contract; feeds the API and Power BI</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>mart_cohort_retention</code></td>
-<td style="text-align: right;">220</td>
-<td style="text-align: left;">Retention by first-order month and months since</td>
+<td style="text-align: left;">cohort month by months since</td>
+<td style="text-align: left;"></td>
 </tr>
 </tbody>
 </table></div>
+<h4 id="wk-slowly-changing-dimension-scd2">Slowly changing dimension (SCD2)</h4>
+<p>The public files are a single snapshot, so the project adds a <strong>simulated, clearly labelled</strong> change feed
+(<code>scripts/simulate_seller_changes.py</code>): 3% of sellers relocate in each of two dated batches. <code>scripts/replay_history.sh</code>
+snapshots the seller table after each batch, the way a nightly <code>dbt snapshot</code> would in production. The result:</p>
 <ul>
-<li><strong>Tests:</strong> unique and not-null keys, relationships between tables, accepted values, <code>dbt_utils</code> checks, and a custom reconciliation test in <code>tests/</code>.</li>
-<li><strong>CI:</strong> GitHub Actions runs <code>dbt build</code> on every push, then builds <code>fct_orders</code> a second time to prove the incremental logic works.</li>
-<li><strong>Dashboard:</strong> <code>dashboard/olist_dashboard.pbix</code> (Power BI) with a custom theme and DAX measures.</li>
+<li>3,095 sellers, 184 later versions; <code>valid_from</code> / <code>valid_to</code> ranges are tested to never overlap or leave gaps.</li>
+<li>Every one of the 112,650 sales joins exactly one seller version.</li>
+<li><strong>868 sales</strong> would be reported in the wrong state if they were joined to the seller's current location instead
+  of the location on the order date. That is the error SCD2 prevents.</li>
 </ul>
+<h4 id="wk-tests">Tests</h4>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Kind</th>
+<th style="text-align: right;">Count</th>
+<th style="text-align: left;">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Data tests</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: left;">keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps</td>
+</tr>
+<tr>
+<td style="text-align: left;">Reconciliation (of the 112)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test <code>reconciles_to</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Unit tests</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">funnel flags, the repeat-customer rule, SCD2 validity, the incremental 3-day lookback</td>
+</tr>
+<tr>
+<td style="text-align: left;">Contracts</td>
+<td style="text-align: right;">3 models</td>
+<td style="text-align: left;"><code>dim_customers</code>, <code>mart_funnel_by_origin</code>, <code>dim_date</code>: names and types enforced at build time</td>
+</tr>
+<tr>
+<td style="text-align: left;">API tests</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: left;">status codes, response shapes, filtering, validation, caching headers, and checks against the real build</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three tests are set to warn rather than fail, because they describe real problems in the source data that are worth
+reporting, not hiding:</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Check</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Every product category has an English translation</td>
+<td style="text-align: left;">2 categories are missing from the translation file (13 products). The model falls back to the Portuguese name.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Payments reconcile to order value</td>
+<td style="text-align: left;">249 of 98,665 orders (0.25%) differ by more than 1.00, a net difference of 2,870.39.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Days to close is not negative</td>
+<td style="text-align: left;">1 of 842 signed leads has a close date 2 days before its first contact date.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wk-semantic-layer-and-api">Semantic layer and API</h3>
+<p>Metrics live in <code>models/semantic/</code> and are validated against the warehouse by <code>mf validate-configs</code> in CI:</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>revenue</code></td>
+<td style="text-align: left;">simple</td>
+<td style="text-align: left;">items plus freight on orders that were not cancelled</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>orders</code>, <code>customers_ordering</code></td>
+<td style="text-align: left;">simple</td>
+<td style="text-align: left;">valid orders; distinct people ordering</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>average_order_value</code></td>
+<td style="text-align: left;">ratio</td>
+<td style="text-align: left;">revenue / orders</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>late_delivery_rate</code></td>
+<td style="text-align: left;">ratio</td>
+<td style="text-align: left;">late deliveries / delivered orders</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>average_review_score</code></td>
+<td style="text-align: left;">ratio</td>
+<td style="text-align: left;">review score total / reviewed orders</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>cumulative_revenue</code></td>
+<td style="text-align: left;">cumulative</td>
+<td style="text-align: left;">running total of revenue</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>revenue_growth_mom</code></td>
+<td style="text-align: left;">derived</td>
+<td style="text-align: left;">revenue against the same metric one month earlier</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>leads</code>, <code>closed_leads</code></td>
+<td style="text-align: left;">simple</td>
+<td style="text-align: left;">marketing leads; leads that signed as sellers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lead_close_rate</code>, <code>seller_activation_rate</code></td>
+<td style="text-align: left;">ratio</td>
+<td style="text-align: left;">signed / leads; sold at least once / signed</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>average_days_to_close</code></td>
+<td style="text-align: left;">ratio</td>
+<td style="text-align: left;">days from first contact to signing</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>scripts/build_metric_store.py</code> asks MetricFlow for every metric by month, quarter and year, with and without each
+breakdown, and stores the answers (10,035 values) and the SQL MetricFlow generates in <code>serving/olist_serving.duckdb</code>.</p>
+<p>The API has 40 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
+funnel, forecast, metrics, quality, search). Every list endpoint takes the same global filters (<code>start</code>, <code>end</code>,
+<code>state</code>, <code>category</code>, <code>payment_type</code>); the full reference is at <code>/docs</code> and in the app's About page. A few examples:</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: left;">Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /api/overview/kpis</code></td>
+<td style="text-align: left;">eight headline figures against the previous period, or a flag when that period is too thin to compare</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/orders?q=&amp;status=&amp;late_only=&amp;sort=&amp;limit=&amp;offset=</code></td>
+<td style="text-align: left;">order search with server-side filters, sorting and paging</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/sellers/scorecard</code></td>
+<td style="text-align: left;">every seller against the four marketplace standards</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/delivery/routes</code></td>
+<td style="text-align: left;">average days and late rate from each seller state to each customer state</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/lead-score</code></td>
+<td style="text-align: left;">a new lead's model score, decile and that decile's observed close rate</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/whatif/delivery?shift_days=</code></td>
+<td style="text-align: left;">expected reviews and late rate if every delivery moved by n days</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/metrics/{name}/values</code></td>
+<td style="text-align: left;">semantic-layer values at any grain, optionally broken down</td>
+</tr>
+</tbody>
+</table></div>
+<p>Integration tests run against the real build and check that the numbers hold together: overview revenue and orders
+reconcile exactly to the semantic layer, split series add up to the total, filters narrow, sorts sort.</p>
+<p><strong>The app</strong> (<code>web/</code>) is served by the same service. Global filters live in the URL, so any view can be shared;
+Ctrl+K searches orders, sellers, customers, products, categories, states and metrics. Its TypeScript types are
+generated from the API's OpenAPI spec, and CI fails if they drift, so a backend change that would break a page breaks
+the build instead. Responses carry <code>x-request-id</code>, <code>server-timing</code> and <code>cache-control</code> headers; the database is
+opened read-only; the container runs as a non-root user with a read-only file system.</p>
 <h3 id="wk-run-it-yourself">Run it yourself</h3>
-<p>Needs Python 3.10 or newer. Commands are for Windows CMD.</p>
-<pre><code>git clone https://github.com/AshokReddy010/olist-analytics-engineering.git
+<p>Needs Python 3.10 or newer (3.12 recommended).</p>
+<pre><code class="language-bash">git clone https://github.com/AshokReddy010/olist-analytics-engineering.git
 cd olist-analytics-engineering
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+python -m venv .venv &amp;&amp; source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
 dbt deps
-dbt build
+./scripts/replay_history.sh                             # Windows: scripts\replay_history.cmd
+python scripts/build_metric_store.py
+cd web &amp;&amp; npm ci &amp;&amp; npm run build &amp;&amp; cd ..               # Node 22; the API serves web/dist
+uvicorn api.main:app --reload                           # http://localhost:8000
 </code></pre>
-<p>Expected result: <code>PASS=101 WARN=3 ERROR=0 TOTAL=104</code>.</p>
-<p>Optional extras:</p>
-<pre><code>pip install scikit-learn pandas tabulate
-python scripts\lead_scoring.py
-python scripts\export_marts.py
+<p>To work on the app with hot reload, run <code>npm run dev</code> in <code>web/</code> (it proxies <code>/api</code> to port 8000). Checks:
+<code>npm run lint</code>, <code>npm run typecheck</code>, <code>npm test</code>, and <code>npx playwright test</code> against a running server. After changing
+the API, run <code>python scripts/export_openapi.py</code> and <code>npm run gen:api</code>.</p>
+<p>Or run the production image: <code>docker compose up --build</code>, then open http://localhost:7860.</p>
+<p>Common tasks are in the <code>Makefile</code> (<code>make build</code>, <code>make test</code>, <code>make lint</code>, <code>make api</code>). Run a metric yourself:</p>
+<pre><code class="language-bash">mf query --metrics revenue,average_order_value --group-by metric_time__quarter,order__customer_state
 </code></pre>
-<p><code>lead_scoring.py</code> writes its results to <code>analysis/</code>. <code>export_marts.py</code> writes CSV files to <code>exports/</code> for Power BI.</p>
+<p>Optional: <code>python scripts/lead_scoring.py</code> (writes <code>analysis/</code>) and <code>python scripts/export_marts.py</code> (CSV files for
+Power BI in <code>exports/</code>).</p>
+<h3 id="wk-repository-layout">Repository layout</h3>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Path</th>
+<th style="text-align: left;">What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>models/</code></td>
+<td style="text-align: left;">staging, intermediate, marts, the semantic layer and unit tests</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>snapshots/</code>, <code>seeds/</code>, <code>macros/</code>, <code>tests/</code></td>
+<td style="text-align: left;">dbt snapshot, the simulated change feed, macros and a custom generic test, singular tests</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>api/</code></td>
+<td style="text-align: left;">FastAPI service: routers, shared filters, response schemas and the API tests</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>web/</code></td>
+<td style="text-align: left;">the React and TypeScript app, its unit tests and Playwright end-to-end tests</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>scripts/</code></td>
+<td style="text-align: left;">history replay, serving-database build, exports and lead scoring</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>docs/</code></td>
+<td style="text-align: left;">design document, architecture decision records, runbook</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dashboard/</code>, <code>site/</code></td>
+<td style="text-align: left;">Power BI file; the static dashboard and dbt docs published on GitHub Pages</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.github/</code></td>
+<td style="text-align: left;">CI and deploy workflows, pull request and issue templates, code owners</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="wk-tools">Tools</h3>
-<p>dbt-core, dbt-duckdb, DuckDB, dbt_utils, SQL, Python (pandas, scikit-learn), Power BI (DAX), GitHub Actions.</p>
+<p>dbt Core, dbt-duckdb, DuckDB, dbt_utils, MetricFlow (dbt semantic layer), SQL, Python (pandas, scikit-learn),
+FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX).</p>
 <h3 id="wk-data">Data</h3>
-<p><a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a> and <a href="https://www.kaggle.com/datasets/olistbr/marketing-funnel-olist">Marketing Funnel by Olist</a>, both from Kaggle. Orders run from 2016 to 2018; marketing leads from June 2017 to May 2018.</p></article>
+<p><a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a> and
+<a href="https://www.kaggle.com/datasets/olistbr/marketing-funnel-olist">Marketing Funnel by Olist</a>, both from Kaggle. Orders
+run from 2016 to 2018; marketing leads from June 2017 to May 2018. The seller relocations in <code>seeds/</code> are simulated.</p></article>
 </div></div></div>
 <script>(function () {
   var links = [].slice.call(document.querySelectorAll('.wk-toc ol a')); if (!links.length || !('IntersectionObserver' in window)) return;
