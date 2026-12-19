@@ -358,13 +358,196 @@ async function get(name) { const r = await fetch(BASE + name, { cache: "no-store
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
-<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-the-data-shows-2013-2024">What the data shows (2013–2024)</a></li><li><a href="#wk-questions-it-answers">Questions it answers</a></li><li><a href="#wk-pipeline">Pipeline</a></li><li><a href="#wk-reading-the-numbers-carefully">Reading the numbers carefully</a></li><li><a href="#wk-run-it">Run it</a></li></ol>
-<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Refresh</b><span class="when">Monthly, day 3</span><span>Monthly (CMS publishes a new data year each spring): download every release, build and test the dbt models on the full data, export the dashboard files and the dbt docs, and commit them.</span></li></ul></div>
+<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-the-data-shows-2020-2024">What the data shows (2020–2024)</a></li><li><a href="#wk-judge-this-repository-in-five-minutes">Judge this repository in five minutes</a></li><li><a href="#wk-how-it-works">How it works</a></li><li><a href="#wk-tests">Tests</a></li><li><a href="#wk-run-it">Run it</a></li><li><a href="#wk-reading-the-results-carefully">Reading the results carefully</a></li></ol>
+<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Databricks-check</b><span class="when">By hand</span><span></span></li><li><b>Ingest</b><span class="when">Monthly, day 4</span><span>Lands every source-year into the Unity Catalog volume. One job per source-year, so a 9 GB Open Payments file never shares a runner&#x27;s disk with another. Years already landed from the same URL are skipped, so the monthly run only downloads what the publishers changed (in practice: the LEIE snapshot and new releases). Malformed lines are set aside in _rejects/ and counted in the manifest; more than a few fails the job.</span></li><li><b>Ops-cancel</b><span class="when">By hand</span><span>Cancel obsolete runs of the Databricks job, keeping the newest (used when a deployment makes a run obsolete).</span></li><li><b>Ops-status</b><span class="when">By hand</span><span>Operator view of the Databricks job: active runs, their task states and durations. Nothing personal is printed. (Re-run by editing this file or from the Actions tab.)</span></li><li><b>Oracle-check</b><span class="when">By hand</span><span></span></li><li><b>Oracle-legacy</b><span class="when">Weekly</span><span>The legacy-migration track. &quot;setup&quot; builds the Oracle schema and the read-only extract login; &quot;seed&quot; plays the legacy system&#x27;s yearly loads (ADMIN, simulation only); &quot;extract&quot; is the real pipeline step: an incremental, read-only extract into the Unity Catalog landing volume. A weekly extract also keeps the Always Free database from being stopped for inactivity. Re-running seed for the latest year is a no-op (setup is idempotent too).</span></li><li><b>Pipeline</b><span class="when">On every push</span><span>Deploys the Databricks Asset Bundle (databricks.yml) and runs bronze -&gt; silver -&gt; gold on serverless compute. Runs after a successful ingest, on demand, and when the pipeline code changes.</span></li><li><b>Refresh</b><span class="when">Monthly, day 3</span><span>Monthly (CMS publishes a new data year each spring): download every release, build and test the dbt models on the full data, export the dashboard files and the dbt docs, and commit them.</span></li><li><b>Serve</b><span class="when">Daily, 11:23 UTC</span><span>After the Databricks pipeline succeeds: download the public, de-identified gold export from the Unity Catalog volume, model it with dbt into DuckDB, test it, publish it as a release asset and redeploy the web app.</span></li></ul></div>
 <a class="wk-btn" href="https://github.com/AshokReddy010/medicare-cost-analysis" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
-<article class="wk-prose"><p><strong>▶ <a href="https://ashokreddy010.github.io/medicare-cost-analysis/">Interactive dashboard</a></strong> · <a href="https://ashokreddy010.github.io/medicare-cost-analysis/dbt-docs.html">dbt docs and lineage</a></p>
+<article class="wk-prose"><p><strong>▶ <a href="https://rxsentinel-4q2x.onrender.com">Live review desk</a></strong> &nbsp; <a href="#how-it-works">How it works</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/DESIGN.md">Design</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/adr/README.md">Decisions</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/INCIDENTS.md">Incidents</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/RUNBOOK.md">Runbook</a></p>
+<p>Which of Medicare's ~1.1 million Part D prescribers stand far outside their own peers, on what, and does industry
+money change what doctors prescribe? RxSentinel lands five years of public CMS prescribing, Open Payments and OIG
+exclusion data into a governed Databricks lakehouse, scores every prescriber against their specialty and state, checks
+the score against who was later excluded from Medicare, runs a difference-in-differences study of pharma payments, and
+serves the result as a pseudonymous review desk.</p>
+<!-- RX-FINDINGS:START -->
+<h3 id="wk-what-the-data-shows-2020-2024">What the data shows (2020–2024)</h3>
+<ul>
+<li><strong>8,686 of 1,108,526 prescribers stand far outside their peers in 2024.</strong> Together they account for $5.1 billion of Part D drug cost, 1.8% of the spending scored, from 0.8% of prescribers.</li>
+<li><strong>The most common reasons:</strong> long-acting opioid share far above peers (7,712 prescribers); opioid share of claims far above peers (7,654 prescribers).</li>
+<li><strong>Most concentrated in Infectious Disease</strong>, where 1.8% of prescribers are flagged (specialties with at least 1,000 scored prescribers).</li>
+<li><strong>Validated against what happened next.</strong> Of the 953,244 prescribers scored on 2020 data, 946 (0.10%) were later excluded from Medicare by the HHS Inspector General. Among the 1,000 highest scores, 18 were: 18.1× the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.</li>
+</ul>
+<p><em>Generated from the serving database by <code>rxsentinel.findings</code>.</em></p>
+<!-- RX-FINDINGS:END -->
+
+<figure><img loading="lazy" alt="The review desk: flagged prescribers for 2024 with the reasons and their position against peers" src="https://raw.githubusercontent.com/AshokReddy010/medicare-cost-analysis/main/docs/images/rx-desk.png" /></figure>
+<h3 id="wk-judge-this-repository-in-five-minutes">Judge this repository in five minutes</h3>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">If you want to see</th>
+<th style="text-align: left;">Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">The data contracts and how files are discovered, checked and landed</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/contracts/sources.yml"><code>src/rxsentinel/contracts/sources.yml</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/ingest/land.py"><code>ingest/land.py</code></a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Bronze exactly-once, silver rules and quarantine, SCD Type 2</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/spark/bronze.py"><code>spark/bronze.py</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/spark/silver.py"><code>spark/silver.py</code></a></td>
+</tr>
+<tr>
+<td style="text-align: left;">The scoring and its honest validation</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/spark/gold.py"><code>spark/gold.py</code></a>, the <a href="https://rxsentinel-4q2x.onrender.com/method">Method page</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">The legacy Oracle migration and its checksum reconciliation</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/legacy/"><code>legacy/</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/adr/007-oracle-migration-with-checksum-reconciliation.md">ADR 007</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Unity Catalog masks, row filter and grants as code</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/spark/governance.py"><code>spark/governance.py</code></a></td>
+</tr>
+<tr>
+<td style="text-align: left;">The causal study</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/spark/causal.py"><code>spark/causal.py</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/tests/test_causal.py"><code>tests/test_causal.py</code></a>, the <a href="https://rxsentinel-4q2x.onrender.com/study">study page</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">What broke and what changed</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/INCIDENTS.md"><code>docs/INCIDENTS.md</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wk-how-it-works">How it works</h3>
+<pre><code> CMS data.json / Open Payments metastore / OIG          Oracle Autonomous DB (legacy provider system)
+        │  discover → contract check → text Parquet + manifest        │ read-only watermark extract + reconciliation figures
+        │  (GitHub Actions; malformed lines set aside, stray bytes repaired)
+        ▼                                                             ▼
+ ┌──────────────────────── Databricks (serverless, Unity Catalog, Delta Lake) ────────────────────────┐
+ │ rx_landing  volume: Parquet, manifests, rejects                                                    │
+ │ rx_bronze   append-only, exactly once per file checksum                                             │
+ │ rx_silver   typed (try_cast), row rules → rx_ops.quarantine, PII minimised, SCD2 provider history   │
+ │ rx_gold     facts, peer benchmarks, risk scores, validation, causal estimates; Great Expectations   │
+ │ governance  column masks, analyst row filter, role grants, re-applied every run                     │
+ └──────────────────────────────────────────────┬─────────────────────────────────────────────────────┘
+                                                │ de-identified export (salted pseudonyms, cells &lt; 11 suppressed)
+                                                ▼
+                        dbt (DuckDB) serving marts + tests ──&gt; FastAPI ──&gt; React review desk
+                                                         └──&gt; Power BI semantic model (TMDL, DAX, dynamic RLS)
+ Orchestration: GitHub Actions chain (ingest → pipeline → serve) and the same chain as an Airflow DAG.
+</code></pre>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Layer</th>
+<th style="text-align: left;">What happens</th>
+<th style="text-align: left;">Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Land</td>
+<td style="text-align: left;">21 source-years (Part D by provider, by provider and drug, by geography and drug; Open Payments; LEIE) discovered from the publishers' catalogs, header-checked, converted to text Parquet with lineage columns</td>
+<td style="text-align: left;"><code>src/rxsentinel/ingest/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Legacy</td>
+<td style="text-align: left;">Provider reference data in Oracle (<code>RX_LEGACY</code>), extracted incrementally by a read-only login; 1.7 million providers across five yearly loads</td>
+<td style="text-align: left;"><code>src/rxsentinel/legacy/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Bronze</td>
+<td style="text-align: left;">Exactly once per file checksum; row count must match the manifest</td>
+<td style="text-align: left;"><code>spark/bronze.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Silver</td>
+<td style="text-align: left;"><code>try_cast</code> typing, NPI check digits, row rules with failure-rate limits, quarantine with reasons, dates of birth reduced to a year, SCD2 history; rebuilt only when bronze changes</td>
+<td style="text-align: left;"><code>spark/silver.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Gold</td>
+<td style="text-align: left;">Prescriber-year features, peer benchmarks, robust z-scores (money on a log scale), isolation forest, risk score, reasons, time-respecting validation, public export</td>
+<td style="text-align: left;"><code>spark/gold.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Study</td>
+<td style="text-align: left;">Callaway–Sant'Anna event studies for the most-promoted brands, matched controls, clustered bootstrap</td>
+<td style="text-align: left;"><code>spark/causal.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Serve</td>
+<td style="text-align: left;">dbt marts in DuckDB with tests, FastAPI, React</td>
+<td style="text-align: left;"><code>serving/</code>, <code>src/rxsentinel/api/</code>, <code>app/web/</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wk-tests">Tests</h3>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Suite</th>
+<th style="text-align: left;">What it proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Ingest (local HTTP server)</td>
+<td style="text-align: left;">resume after a dropped connection, sampling without Range support, contract failures, malformed-line caps, stray-byte repair, Latin-1 detection, idempotent re-runs</td>
+</tr>
+<tr>
+<td style="text-align: left;">Spark (local Spark + Delta, ANSI on)</td>
+<td style="text-align: left;">bronze exactly-once, silver typing and quarantine, NPI check digit, Great Expectations runner, SCD2 and Oracle reconciliation (including a tampered manifest), gold scores on data with a planted outlier, de-identified export, the causal pipeline</td>
+</tr>
+<tr>
+<td style="text-align: left;">Causal estimator</td>
+<td style="text-align: left;">recovers an injected effect, flat pre-trends, intervals cover zero when there is no effect</td>
+</tr>
+<tr>
+<td style="text-align: left;">Legacy</td>
+<td style="text-align: left;">the Spark checksum equals Oracle's semantics; seed ordering; extract against a fake cursor</td>
+</tr>
+<tr>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">filters, sorting, paging, input validation, SQL-in-a-value, no identifiers in payloads</td>
+</tr>
+<tr>
+<td style="text-align: left;">Web (Playwright, desktop and phone)</td>
+<td style="text-align: left;">finding, filters in the URL, year switch, dossier, search, errors, study page, axe accessibility</td>
+</tr>
+<tr>
+<td style="text-align: left;">Airflow</td>
+<td style="text-align: left;">DAG imports, shape, retries and timeouts</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wk-run-it">Run it</h3>
+<pre><code class="language-bash">pip install -e &quot;.[dev,api,pipeline,warehouse]&quot;
+pytest                                             # Spark tests need Java 17
+python scripts/make_dev_public.py --out data/public_dev
+cd serving &amp;&amp; RX_PUBLIC_DIR=../data/public_dev RX_SERVING_DB=../data/serving_dev.duckdb dbt build --profiles-dir . &amp;&amp; cd ..
+RX_SERVING_DB=data/serving_dev.duckdb uvicorn rxsentinel.api.app:app --port 8010 &amp;
+cd app/web &amp;&amp; npm ci &amp;&amp; npm run dev                 # http://localhost:5174 (synthetic data)
+</code></pre>
+<p>The real pipeline needs a Databricks workspace and an Oracle database; see the <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/RUNBOOK.md">runbook</a>.</p>
+<h3 id="wk-reading-the-results-carefully">Reading the results carefully</h3>
+<ul>
+<li><strong>An outlier is a reason to look, not a finding.</strong> Pain clinics, oncology, hospice and specialist referral practices
+  can be legitimately unusual.</li>
+<li><strong>Validation is modest by design.</strong> OIG exclusions are rare and mostly unrelated to prescribing, and reinstated people
+  are removed from the list.</li>
+<li><strong>The causal study shows association that behaves like an effect.</strong> Companies may target doctors who were about to
+  prescribe more; flat pre-trends make that less likely, not impossible.</li>
+<li><strong>Pseudonymous.</strong> The public site never shows names, NPIs or cities.</li>
+</ul>
+<hr />
+<h1 id="wk-part-1-same-diagnosis-different-bill">Part 1: Same diagnosis, different bill</h1>
+<p>The first part of this repository, still maintained: what US hospitals bill Medicare for the same inpatient stay versus
+what they are paid, 2013 onward, modelled with dbt and DuckDB.</p>
+<p><strong>▶ <a href="https://ashokreddy010.github.io/medicare-cost-analysis/">Interactive dashboard</a></strong> &nbsp; <a href="https://ashokreddy010.github.io/medicare-cost-analysis/dbt-docs.html">dbt docs and lineage</a></p>
 <p>What do US hospitals bill Medicare for the same inpatient stay, and what are they actually paid? This project models every public release of CMS's <em>Medicare Inpatient Hospitals – by Provider and Service</em> (one row per hospital per diagnosis-related group per year, 2013 onward) into a tested dbt warehouse in DuckDB, and publishes an explorer of the results.</p>
 <!-- FINDINGS:START -->
-<h3 id="wk-what-the-data-shows-2013-2024">What the data shows (2013–2024)</h3>
+<h4 id="wk-what-the-data-shows-2013-2024">What the data shows (2013–2024)</h4>
 <ul>
 <li><strong>Hospitals bill about 5.0× what they are paid.</strong> In 2024, 2,906 hospitals billed Medicare $5.03 in covered charges for every $1 of payment, up from $3.85 in 2013. At the median hospital the ratio is 4.2×; the highest among hospitals with at least 100 discharges is Capital Health Medical Center - Hopewell (Pennington, NJ) at 22.7×.</li>
 <li><strong>Billing varies far more than payment.</strong> For Septicemia or Severe Sepsis without MV &gt;96 Hours with MCC (DRG 871, the most common stay), the 90th-percentile hospital bills 4.4× what the 10th-percentile one does ($32,161 vs $140,999), but is paid only 1.8× as much ($13,356 vs $23,576). The same pattern holds across the ten most common DRGs.</li>
@@ -375,14 +558,14 @@ async function get(name) { const r = await fetch(BASE + name, { cache: "no-store
 <p><em>Generated from the published data by <code>medicare.readme</code>; refreshed with every data update.</em></p>
 <!-- FINDINGS:END -->
 
-<h3 id="wk-questions-it-answers">Questions it answers</h3>
+<h4 id="wk-questions-it-answers">Questions it answers</h4>
 <ul>
 <li>For a given diagnosis group, how far apart are hospitals on what they <strong>bill</strong> and on what they are <strong>paid</strong>?</li>
 <li>Which states and which hospitals are expensive once you compare like for like (same diagnoses, same volumes)?</li>
 <li>How do metropolitan, micropolitan and rural hospitals compare?</li>
 <li>How did volumes and payment per stay move across a decade, including the 2020 collapse in admissions?</li>
 </ul>
-<h3 id="wk-pipeline">Pipeline</h3>
+<h4 id="wk-pipeline">Pipeline</h4>
 <pre><code>data.gov catalog ──&gt; medicare.fetch ──&gt; data/raw/inpatient_&lt;year&gt;.parquet ──&gt; dbt (DuckDB) ──&gt; medicare.export ──&gt; site/data/*.json ──&gt; dashboard
                      discover files,      one normalised file per year        staging → intermediate → marts      compact JSON + findings
                      map renamed columns
@@ -437,14 +620,14 @@ async function get(name) { const r = await fetch(BASE + name, { cache: "no-store
 </table></div>
 <p><strong>Case-mix adjustment.</strong> A hospital that does many joint replacements is not expensive just because joint replacements are. For each DRG and year the national average per discharge is the yardstick; a hospital's (or state's) index is its actual dollars divided by the yardstick dollars for its own DRGs and volumes. By construction the national index is exactly 1.00, which is itself a test.</p>
 <p><strong>Tests.</strong> Unique keys at every grain, not-null and accepted values, relationships from the fact to both dimensions, value ranges, Medicare payment never above total payment (warn), p10 ≤ p90, a reconciliation test that every discharge and payment dollar in staging reaches every mart, and the national-index identity. Python tests cover the column-alias normaliser, schema-drift failures, catalog discovery and fallback, incremental downloads, and a full dbt build plus export on a synthetic fixture release (CI runs this on every push; the real data is built by the monthly <code>refresh</code> workflow).</p>
-<h3 id="wk-reading-the-numbers-carefully">Reading the numbers carefully</h3>
+<h4 id="wk-reading-the-numbers-carefully">Reading the numbers carefully</h4>
 <ul>
 <li><strong>Billed is not owed.</strong> Covered charges are list prices. Medicare pays a fixed amount per DRG, adjusted for local wages, teaching status, share of low-income patients, and outlier cases. The billed-to-paid ratio measures chargemaster markup; it is what uninsured patients may be quoted, not what Medicare or patients pay.</li>
 <li><strong>Payment differences are mostly policy.</strong> Variation in what hospitals are <em>paid</em> for the same DRG largely reflects Medicare's own adjustments (wage index, teaching, disproportionate share), not hospitals choosing prices.</li>
 <li><strong>Coverage.</strong> Medicare fee-for-service only (no Medicare Advantage, no private insurance); cells under 11 discharges are suppressed by CMS; DRG definitions are revised over the years, so long trends for one DRG should be read with that in mind.</li>
 </ul>
-<h3 id="wk-run-it">Run it</h3>
-<pre><code class="language-bash">pip install -e &quot;.[dev]&quot;
+<h4 id="wk-run-it_1">Run it</h4>
+<pre><code class="language-bash">pip install -e &quot;.[dev,warehouse]&quot;
 python -m medicare.fetch --years 2023 2024        # or no flag for every year (~12 files)
 cd warehouse &amp;&amp; dbt build --profiles-dir . &amp;&amp; cd ..
 python -m medicare.export
