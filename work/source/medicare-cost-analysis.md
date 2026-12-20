@@ -14,10 +14,11 @@ serves the result as a pseudonymous review desk.
 <!-- RX-FINDINGS:START -->
 ## What the data shows (2020–2024)
 
-- **8,686 of 1,108,526 prescribers stand far outside their peers in 2024.** Together they account for $5.1 billion of Part D drug cost, 1.8% of the spending scored, from 0.8% of prescribers.
-- **The most common reasons:** long-acting opioid share far above peers (7,712 prescribers); opioid share of claims far above peers (7,654 prescribers).
+- **8,382 of 1,108,526 prescribers stand far outside their peers in 2024.** Together they account for $5.1 billion of Part D drug cost, 1.8% of the spending scored, from 0.8% of prescribers.
+- **The most common reasons:** long-acting opioid share far above peers (7,435 prescribers); opioid share of claims far above peers (7,372 prescribers).
 - **Most concentrated in Infectious Disease**, where 1.8% of prescribers are flagged (specialties with at least 1,000 scored prescribers).
-- **Validated against what happened next.** Of the 953,244 prescribers scored on 2020 data, 946 (0.10%) were later excluded from Medicare by the HHS Inspector General. Among the 1,000 highest scores, 18 were: 18.1× the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.
+- **Validated against what happened next.** Of the 953,244 prescribers scored on 2020 data, 946 (0.10%) were later excluded from Medicare by the HHS Inspector General. Among the 1,000 highest scores, 15 were: 15.1× the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.
+- **Industry payments and prescribing: the honest answer is "not causally".** For 7 of the 8 most-promoted brands, doctors a maker went on to pay were already increasing their prescribing of the brand in the years *before* the first payment, relative to matched unpaid doctors. That violates the parallel-trends assumption, so the study reports the rise after payment as association only, and it suggests companies pay doctors whose prescribing is already growing.
 
 _Generated from the serving database by `rxsentinel.findings`._
 <!-- RX-FINDINGS:END -->
@@ -34,6 +35,7 @@ _Generated from the serving database by `rxsentinel.findings`._
 | The legacy Oracle migration and its checksum reconciliation | [`legacy/`](src/rxsentinel/legacy/), [ADR 007](docs/adr/007-oracle-migration-with-checksum-reconciliation.md) |
 | Unity Catalog masks, row filter and grants as code | [`spark/governance.py`](src/rxsentinel/spark/governance.py) |
 | The causal study | [`spark/causal.py`](src/rxsentinel/spark/causal.py), [`tests/test_causal.py`](tests/test_causal.py), the [study page](https://rxsentinel-4q2x.onrender.com/study) |
+| Risk adjustment reconciled with CMS's software; Star adherence; FHIR | [`claims/`](claims/), [`claims/reconcile.py`](src/rxsentinel/claims/reconcile.py), [`pdc.py`](src/rxsentinel/claims/pdc.py) |
 | What broke and what changed | [`docs/INCIDENTS.md`](docs/INCIDENTS.md) |
 
 ## How it works
@@ -78,6 +80,25 @@ _Generated from the serving database by `rxsentinel.findings`._
 | API | filters, sorting, paging, input validation, SQL-in-a-value, no identifiers in payloads |
 | Web (Playwright, desktop and phone) | finding, filters in the URL, year switch, dossier, search, errors, study page, axe accessibility |
 | Airflow | DAG imports, shape, retries and timeouts |
+| Claims (dbt on hand-built RIF files) | every CMS-HCC rule matches CMS's software; adherence exclusions and PDC values; FHIR references resolve; checksum and header contracts stop the build |
+
+## Payer side: claims, risk adjustment, Star adherence, FHIR
+
+The prescriber data shows what doctors do; a health plan works from its members' claims. The [`claims/`](claims/)
+module builds that side on CMS's synthetic Medicare files, which use the exact Research Identifiable File layout plans
+and researchers receive (8,671 synthetic beneficiaries; no real people, so no conclusions about Medicare are drawn).
+
+| What | How it is proven |
+|:--|:--|
+| **CMS-HCC V28 risk scores** (the 2026 Medicare Advantage payment model) written in SQL: ICD-10 mapping with code and sex edits, hierarchies, the HCC 223 rule, payment-HCC counts, interactions, new enrollees | Reconciled with **CMS's own Python software**, run unmodified: 400 beneficiaries × 9 segments = 3,600 scores, **0 mismatches** in CI, plus hand-built cases for every rule ([ADR 012](docs/adr/012-reconcile-with-the-cms-software.md)) |
+| **Part D Star Ratings adherence** (diabetes, RAS antagonists, statins): continuous enrollment, two fills, 91-day treatment period, hospice/ESRD/insulin/sacubitril exclusions, PDC with overlap shifting and hospital/SNF stay adjustment | The four worked examples in CMS's Technical Notes (Attachment L) are unit tests; drugs classified NDC → RxNorm → ATC via NLM RxNav |
+| **PMPM and member-year marts** for BI: spend by claim type, risk-adjusted spend, adherence per member | A dbt test proves PMPM adds back to the claims to the cent |
+| **FHIR R4 export** (Patient, Coverage, ExplanationOfBenefit) in Bulk Data NDJSON, Blue Button-style mapping | Checked with the official **HL7 FHIR validator** and terminology server in CI: no export defects; it also caught incomplete ICD-10-CM codes in CMS's synthetic source (T74.32X), now counted by a dbt warning |
+| Checksum-pinned downloads, header contracts, DuckDB engine choice | [`sources.yml`](src/rxsentinel/claims/sources.yml), [ADR 011](docs/adr/011-duckdb-for-the-claims-warehouse.md), [design §10](docs/DESIGN.md) |
+
+Measurement year 2022 (claims run to early 2023): statin users 89.8% adherent (1,052 in the measure), RAS antagonists
+43.3% (584), diabetes 32.2% (59); fee-for-service spending $1,665 per member per month. These describe the synthetic
+population only. Privacy controls are mapped to HIPAA in [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## Run it
 
@@ -88,6 +109,12 @@ python scripts/make_dev_public.py --out data/public_dev
 cd serving && RX_PUBLIC_DIR=../data/public_dev RX_SERVING_DB=../data/serving_dev.duckdb dbt build --profiles-dir . && cd ..
 RX_SERVING_DB=data/serving_dev.duckdb uvicorn rxsentinel.api.app:app --port 8010 &
 cd app/web && npm ci && npm run dev                 # http://localhost:5174 (synthetic data)
+
+# claims module (downloads ~70 MB from CMS, checksum-verified)
+python -m rxsentinel.claims fetch --raw data/claims/raw
+python -m rxsentinel.claims land --raw data/claims/raw --out data/claims/landing
+cd claims && dbt build --profiles-dir . && cd ..
+python -m rxsentinel.claims.reconcile --db data/claims/claims.duckdb --package claims/reference/CMS_HCC_v28_2026_T_package_v3.zip
 ```
 
 The real pipeline needs a Databricks workspace and an Oracle database; see the [runbook](docs/RUNBOOK.md).
@@ -98,8 +125,8 @@ The real pipeline needs a Databricks workspace and an Oracle database; see the [
   can be legitimately unusual.
 - **Validation is modest by design.** OIG exclusions are rare and mostly unrelated to prescribing, and reinstated people
   are removed from the list.
-- **The causal study shows association that behaves like an effect.** Companies may target doctors who were about to
-  prescribe more; flat pre-trends make that less likely, not impossible.
+- **The causal study does not support a causal claim.** For 7 of the 8 brands, doctors a maker went on to pay were
+  already prescribing more of its brand before the first payment, so the rise afterwards is reported as association.
 - **Pseudonymous.** The public site never shows names, NPIs or cities.
 
 ---

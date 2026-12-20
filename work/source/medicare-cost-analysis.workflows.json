@@ -5,6 +5,11 @@
   "On every push"
  ],
  [
+  "Claims",
+  "Payer-side claims warehouse on CMS's synthetic Medicare RIF files: download (checksum-pinned) -> land as Parquet -> dbt build and test (DuckDB) -> reconcile CMS-HCC risk scores with CMS's own software -> FHIR R4 export checked by the HL7 validator. Every push that touches the module runs the whole chain on the real files; only main publishes the results.",
+  "Weekly"
+ ],
+ [
   "Databricks-check",
   "",
   "By hand"
@@ -48,5 +53,10 @@
   "Serve",
   "After the Databricks pipeline succeeds: download the public, de-identified gold export from the Unity Catalog volume, model it with dbt into DuckDB, test it, publish it as a release asset and redeploy the web app.",
   "Daily, 11:23 UTC"
+ ],
+ [
+  "Verify-branch",
+  "Before a branch is merged: run the payments study on the real data in a private dev copy of the job, in dry-run mode (computes, writes nothing). Only the pass/fail state appears here; results stay in the workspace.",
+  "On every push"
  ]
 ]

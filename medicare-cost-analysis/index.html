@@ -358,8 +358,8 @@ async function get(name) { const r = await fetch(BASE + name, { cache: "no-store
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
-<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-the-data-shows-2020-2024">What the data shows (2020–2024)</a></li><li><a href="#wk-judge-this-repository-in-five-minutes">Judge this repository in five minutes</a></li><li><a href="#wk-how-it-works">How it works</a></li><li><a href="#wk-tests">Tests</a></li><li><a href="#wk-run-it">Run it</a></li><li><a href="#wk-reading-the-results-carefully">Reading the results carefully</a></li></ol>
-<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Databricks-check</b><span class="when">By hand</span><span></span></li><li><b>Ingest</b><span class="when">Monthly, day 4</span><span>Lands every source-year into the Unity Catalog volume. One job per source-year, so a 9 GB Open Payments file never shares a runner&#x27;s disk with another. Years already landed from the same URL are skipped, so the monthly run only downloads what the publishers changed (in practice: the LEIE snapshot and new releases). Malformed lines are set aside in _rejects/ and counted in the manifest; more than a few fails the job.</span></li><li><b>Ops-cancel</b><span class="when">By hand</span><span>Cancel obsolete runs of the Databricks job, keeping the newest (used when a deployment makes a run obsolete).</span></li><li><b>Ops-status</b><span class="when">By hand</span><span>Operator view of the Databricks job: active runs, their task states and durations. Nothing personal is printed. (Re-run by editing this file or from the Actions tab.)</span></li><li><b>Oracle-check</b><span class="when">By hand</span><span></span></li><li><b>Oracle-legacy</b><span class="when">Weekly</span><span>The legacy-migration track. &quot;setup&quot; builds the Oracle schema and the read-only extract login; &quot;seed&quot; plays the legacy system&#x27;s yearly loads (ADMIN, simulation only); &quot;extract&quot; is the real pipeline step: an incremental, read-only extract into the Unity Catalog landing volume. A weekly extract also keeps the Always Free database from being stopped for inactivity. Re-running seed for the latest year is a no-op (setup is idempotent too).</span></li><li><b>Pipeline</b><span class="when">On every push</span><span>Deploys the Databricks Asset Bundle (databricks.yml) and runs bronze -&gt; silver -&gt; gold on serverless compute. Runs after a successful ingest, on demand, and when the pipeline code changes.</span></li><li><b>Refresh</b><span class="when">Monthly, day 3</span><span>Monthly (CMS publishes a new data year each spring): download every release, build and test the dbt models on the full data, export the dashboard files and the dbt docs, and commit them.</span></li><li><b>Serve</b><span class="when">Daily, 11:23 UTC</span><span>After the Databricks pipeline succeeds: download the public, de-identified gold export from the Unity Catalog volume, model it with dbt into DuckDB, test it, publish it as a release asset and redeploy the web app.</span></li></ul></div>
+<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-the-data-shows-2020-2024">What the data shows (2020–2024)</a></li><li><a href="#wk-judge-this-repository-in-five-minutes">Judge this repository in five minutes</a></li><li><a href="#wk-how-it-works">How it works</a></li><li><a href="#wk-tests">Tests</a></li><li><a href="#wk-payer-side-claims-risk-adjustment-star-adherence-fhir">Payer side: claims, risk adjustment, Star adherence, FHIR</a></li><li><a href="#wk-run-it">Run it</a></li><li><a href="#wk-reading-the-results-carefully">Reading the results carefully</a></li></ol>
+<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Claims</b><span class="when">Weekly</span><span>Payer-side claims warehouse on CMS&#x27;s synthetic Medicare RIF files: download (checksum-pinned) -&gt; land as Parquet -&gt; dbt build and test (DuckDB) -&gt; reconcile CMS-HCC risk scores with CMS&#x27;s own software -&gt; FHIR R4 export checked by the HL7 validator. Every push that touches the module runs the whole chain on the real files; only main publishes the results.</span></li><li><b>Databricks-check</b><span class="when">By hand</span><span></span></li><li><b>Ingest</b><span class="when">Monthly, day 4</span><span>Lands every source-year into the Unity Catalog volume. One job per source-year, so a 9 GB Open Payments file never shares a runner&#x27;s disk with another. Years already landed from the same URL are skipped, so the monthly run only downloads what the publishers changed (in practice: the LEIE snapshot and new releases). Malformed lines are set aside in _rejects/ and counted in the manifest; more than a few fails the job.</span></li><li><b>Ops-cancel</b><span class="when">By hand</span><span>Cancel obsolete runs of the Databricks job, keeping the newest (used when a deployment makes a run obsolete).</span></li><li><b>Ops-status</b><span class="when">By hand</span><span>Operator view of the Databricks job: active runs, their task states and durations. Nothing personal is printed. (Re-run by editing this file or from the Actions tab.)</span></li><li><b>Oracle-check</b><span class="when">By hand</span><span></span></li><li><b>Oracle-legacy</b><span class="when">Weekly</span><span>The legacy-migration track. &quot;setup&quot; builds the Oracle schema and the read-only extract login; &quot;seed&quot; plays the legacy system&#x27;s yearly loads (ADMIN, simulation only); &quot;extract&quot; is the real pipeline step: an incremental, read-only extract into the Unity Catalog landing volume. A weekly extract also keeps the Always Free database from being stopped for inactivity. Re-running seed for the latest year is a no-op (setup is idempotent too).</span></li><li><b>Pipeline</b><span class="when">On every push</span><span>Deploys the Databricks Asset Bundle (databricks.yml) and runs bronze -&gt; silver -&gt; gold on serverless compute. Runs after a successful ingest, on demand, and when the pipeline code changes.</span></li><li><b>Refresh</b><span class="when">Monthly, day 3</span><span>Monthly (CMS publishes a new data year each spring): download every release, build and test the dbt models on the full data, export the dashboard files and the dbt docs, and commit them.</span></li><li><b>Serve</b><span class="when">Daily, 11:23 UTC</span><span>After the Databricks pipeline succeeds: download the public, de-identified gold export from the Unity Catalog volume, model it with dbt into DuckDB, test it, publish it as a release asset and redeploy the web app.</span></li><li><b>Verify-branch</b><span class="when">On every push</span><span>Before a branch is merged: run the payments study on the real data in a private dev copy of the job, in dry-run mode (computes, writes nothing). Only the pass/fail state appears here; results stay in the workspace.</span></li></ul></div>
 <a class="wk-btn" href="https://github.com/AshokReddy010/medicare-cost-analysis" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
 <article class="wk-prose"><p><strong>▶ <a href="https://rxsentinel-4q2x.onrender.com">Live review desk</a></strong> &nbsp; <a href="#how-it-works">How it works</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/DESIGN.md">Design</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/adr/README.md">Decisions</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/INCIDENTS.md">Incidents</a> &nbsp; <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/RUNBOOK.md">Runbook</a></p>
 <p>Which of Medicare's ~1.1 million Part D prescribers stand far outside their own peers, on what, and does industry
@@ -370,10 +370,11 @@ serves the result as a pseudonymous review desk.</p>
 <!-- RX-FINDINGS:START -->
 <h3 id="wk-what-the-data-shows-2020-2024">What the data shows (2020–2024)</h3>
 <ul>
-<li><strong>8,686 of 1,108,526 prescribers stand far outside their peers in 2024.</strong> Together they account for $5.1 billion of Part D drug cost, 1.8% of the spending scored, from 0.8% of prescribers.</li>
-<li><strong>The most common reasons:</strong> long-acting opioid share far above peers (7,712 prescribers); opioid share of claims far above peers (7,654 prescribers).</li>
+<li><strong>8,382 of 1,108,526 prescribers stand far outside their peers in 2024.</strong> Together they account for $5.1 billion of Part D drug cost, 1.8% of the spending scored, from 0.8% of prescribers.</li>
+<li><strong>The most common reasons:</strong> long-acting opioid share far above peers (7,435 prescribers); opioid share of claims far above peers (7,372 prescribers).</li>
 <li><strong>Most concentrated in Infectious Disease</strong>, where 1.8% of prescribers are flagged (specialties with at least 1,000 scored prescribers).</li>
-<li><strong>Validated against what happened next.</strong> Of the 953,244 prescribers scored on 2020 data, 946 (0.10%) were later excluded from Medicare by the HHS Inspector General. Among the 1,000 highest scores, 18 were: 18.1× the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.</li>
+<li><strong>Validated against what happened next.</strong> Of the 953,244 prescribers scored on 2020 data, 946 (0.10%) were later excluded from Medicare by the HHS Inspector General. Among the 1,000 highest scores, 15 were: 15.1× the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.</li>
+<li><strong>Industry payments and prescribing: the honest answer is "not causally".</strong> For 7 of the 8 most-promoted brands, doctors a maker went on to pay were already increasing their prescribing of the brand in the years <em>before</em> the first payment, relative to matched unpaid doctors. That violates the parallel-trends assumption, so the study reports the rise after payment as association only, and it suggests companies pay doctors whose prescribing is already growing.</li>
 </ul>
 <p><em>Generated from the serving database by <code>rxsentinel.findings</code>.</em></p>
 <!-- RX-FINDINGS:END -->
@@ -411,6 +412,10 @@ serves the result as a pseudonymous review desk.</p>
 <tr>
 <td style="text-align: left;">The causal study</td>
 <td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/spark/causal.py"><code>spark/causal.py</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/tests/test_causal.py"><code>tests/test_causal.py</code></a>, the <a href="https://rxsentinel-4q2x.onrender.com/study">study page</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Risk adjustment reconciled with CMS's software; Star adherence; FHIR</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/claims/"><code>claims/</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/claims/reconcile.py"><code>claims/reconcile.py</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/claims/pdc.py"><code>pdc.py</code></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">What broke and what changed</td>
@@ -519,8 +524,49 @@ serves the result as a pseudonymous review desk.</p>
 <td style="text-align: left;">Airflow</td>
 <td style="text-align: left;">DAG imports, shape, retries and timeouts</td>
 </tr>
+<tr>
+<td style="text-align: left;">Claims (dbt on hand-built RIF files)</td>
+<td style="text-align: left;">every CMS-HCC rule matches CMS's software; adherence exclusions and PDC values; FHIR references resolve; checksum and header contracts stop the build</td>
+</tr>
 </tbody>
 </table></div>
+<h3 id="wk-payer-side-claims-risk-adjustment-star-adherence-fhir">Payer side: claims, risk adjustment, Star adherence, FHIR</h3>
+<p>The prescriber data shows what doctors do; a health plan works from its members' claims. The <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/claims/"><code>claims/</code></a>
+module builds that side on CMS's synthetic Medicare files, which use the exact Research Identifiable File layout plans
+and researchers receive (8,671 synthetic beneficiaries; no real people, so no conclusions about Medicare are drawn).</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th style="text-align: left;">What</th>
+<th style="text-align: left;">How it is proven</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>CMS-HCC V28 risk scores</strong> (the 2026 Medicare Advantage payment model) written in SQL: ICD-10 mapping with code and sex edits, hierarchies, the HCC 223 rule, payment-HCC counts, interactions, new enrollees</td>
+<td style="text-align: left;">Reconciled with <strong>CMS's own Python software</strong>, run unmodified: 400 beneficiaries × 9 segments = 3,600 scores, <strong>0 mismatches</strong> in CI, plus hand-built cases for every rule (<a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/adr/012-reconcile-with-the-cms-software.md">ADR 012</a>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Part D Star Ratings adherence</strong> (diabetes, RAS antagonists, statins): continuous enrollment, two fills, 91-day treatment period, hospice/ESRD/insulin/sacubitril exclusions, PDC with overlap shifting and hospital/SNF stay adjustment</td>
+<td style="text-align: left;">The four worked examples in CMS's Technical Notes (Attachment L) are unit tests; drugs classified NDC → RxNorm → ATC via NLM RxNav</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>PMPM and member-year marts</strong> for BI: spend by claim type, risk-adjusted spend, adherence per member</td>
+<td style="text-align: left;">A dbt test proves PMPM adds back to the claims to the cent</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FHIR R4 export</strong> (Patient, Coverage, ExplanationOfBenefit) in Bulk Data NDJSON, Blue Button-style mapping</td>
+<td style="text-align: left;">Checked with the official <strong>HL7 FHIR validator</strong> and terminology server in CI: no export defects; it also caught incomplete ICD-10-CM codes in CMS's synthetic source (T74.32X), now counted by a dbt warning</td>
+</tr>
+<tr>
+<td style="text-align: left;">Checksum-pinned downloads, header contracts, DuckDB engine choice</td>
+<td style="text-align: left;"><a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/src/rxsentinel/claims/sources.yml"><code>sources.yml</code></a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/adr/011-duckdb-for-the-claims-warehouse.md">ADR 011</a>, <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/DESIGN.md">design §10</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Measurement year 2022 (claims run to early 2023): statin users 89.8% adherent (1,052 in the measure), RAS antagonists
+43.3% (584), diabetes 32.2% (59); fee-for-service spending $1,665 per member per month. These describe the synthetic
+population only. Privacy controls are mapped to HIPAA in <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/PRIVACY.md"><code>docs/PRIVACY.md</code></a>.</p>
 <h3 id="wk-run-it">Run it</h3>
 <pre><code class="language-bash">pip install -e &quot;.[dev,api,pipeline,warehouse]&quot;
 pytest                                             # Spark tests need Java 17
@@ -528,6 +574,12 @@ python scripts/make_dev_public.py --out data/public_dev
 cd serving &amp;&amp; RX_PUBLIC_DIR=../data/public_dev RX_SERVING_DB=../data/serving_dev.duckdb dbt build --profiles-dir . &amp;&amp; cd ..
 RX_SERVING_DB=data/serving_dev.duckdb uvicorn rxsentinel.api.app:app --port 8010 &amp;
 cd app/web &amp;&amp; npm ci &amp;&amp; npm run dev                 # http://localhost:5174 (synthetic data)
+
+# claims module (downloads ~70 MB from CMS, checksum-verified)
+python -m rxsentinel.claims fetch --raw data/claims/raw
+python -m rxsentinel.claims land --raw data/claims/raw --out data/claims/landing
+cd claims &amp;&amp; dbt build --profiles-dir . &amp;&amp; cd ..
+python -m rxsentinel.claims.reconcile --db data/claims/claims.duckdb --package claims/reference/CMS_HCC_v28_2026_T_package_v3.zip
 </code></pre>
 <p>The real pipeline needs a Databricks workspace and an Oracle database; see the <a href="https://github.com/AshokReddy010/medicare-cost-analysis/blob/main/docs/RUNBOOK.md">runbook</a>.</p>
 <h3 id="wk-reading-the-results-carefully">Reading the results carefully</h3>
@@ -536,8 +588,8 @@ cd app/web &amp;&amp; npm ci &amp;&amp; npm run dev                 # http://loc
   can be legitimately unusual.</li>
 <li><strong>Validation is modest by design.</strong> OIG exclusions are rare and mostly unrelated to prescribing, and reinstated people
   are removed from the list.</li>
-<li><strong>The causal study shows association that behaves like an effect.</strong> Companies may target doctors who were about to
-  prescribe more; flat pre-trends make that less likely, not impossible.</li>
+<li><strong>The causal study does not support a causal claim.</strong> For 7 of the 8 brands, doctors a maker went on to pay were
+  already prescribing more of its brand before the first payment, so the rise afterwards is reported as association.</li>
 <li><strong>Pseudonymous.</strong> The public site never shows names, NPIs or cities.</li>
 </ul>
 <hr />
