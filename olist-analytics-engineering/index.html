@@ -235,7 +235,7 @@ fetch("data/olist.json").then((r) => r.json()).then((d) => {
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
-<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-architecture">Architecture</a></li><li><a href="#wk-a-tour-of-the-app">A tour of the app</a></li><li><a href="#wk-testing-and-quality-gates">Testing and quality gates</a></li><li><a href="#wk-what-it-answers">What it answers</a></li><li><a href="#wk-findings">Findings</a></li><li><a href="#wk-data-quality-checks-that-found-something">Data quality checks that found something</a></li><li><a href="#wk-the-data-model">The data model</a></li><li><a href="#wk-semantic-layer-and-api">Semantic layer and API</a></li><li><a href="#wk-run-it-yourself">Run it yourself</a></li><li><a href="#wk-repository-layout">Repository layout</a></li><li><a href="#wk-tools">Tools</a></li><li><a href="#wk-data">Data</a></li></ol>
+<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-architecture">Architecture</a></li><li><a href="#wk-a-tour-of-the-app">A tour of the app</a></li><li><a href="#wk-monthly-business-review-excel-and-powerpoint">Monthly business review: Excel and PowerPoint</a></li><li><a href="#wk-testing-and-quality-gates">Testing and quality gates</a></li><li><a href="#wk-what-it-answers">What it answers</a></li><li><a href="#wk-findings">Findings</a></li><li><a href="#wk-data-quality-checks-that-found-something">Data quality checks that found something</a></li><li><a href="#wk-the-data-model">The data model</a></li><li><a href="#wk-semantic-layer-and-api">Semantic layer and API</a></li><li><a href="#wk-run-it-yourself">Run it yourself</a></li><li><a href="#wk-repository-layout">Repository layout</a></li><li><a href="#wk-tools">Tools</a></li><li><a href="#wk-data">Data</a></li></ol>
 <div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Deploy</b><span class="when">On every push</span><span>On every push to main that passes CI: build the production image, publish it to GitHub Container Registry (ghcr.io), then ask Render to redeploy the live demo from the new image. The Render step runs only when the RENDER_DEPLOY_HOOK secret is set (see docs/RUNBOOK.md).</span></li></ul></div>
 <a class="wk-btn" href="https://github.com/AshokReddy010/olist-analytics-engineering" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
 <article class="wk-prose"><p>An end-to-end analytics engineering project on the public Olist e-commerce and marketing-funnel datasets: raw CSV files
@@ -280,6 +280,10 @@ minute while the server wakes up.</p>
 <tr>
 <td style="text-align: left;">App</td>
 <td style="text-align: left;">React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests</td>
+</tr>
+<tr>
+<td style="text-align: left;">Reporting</td>
+<td style="text-align: left;">A monthly business review built from the marts by CI: an Excel model (live formulas, a month drop-down, native charts) and an eight-slide PowerPoint deck whose headlines are computed, published to a release</td>
 </tr>
 <tr>
 <td style="text-align: left;">Delivery</td>
@@ -351,6 +355,41 @@ reads it, so it needs no dbt, no warehouse credentials and no MetricFlow at run 
 in the URL so any view can be shared. Ctrl+K searches orders, sellers, customers, products, categories, states and
 metrics. The app works on phones too:</p>
 <figure><img loading="lazy" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/phone.png" alt="The delivery page on a phone" width="260"></figure>
+<h3 id="wk-monthly-business-review-excel-and-powerpoint">Monthly business review: Excel and PowerPoint</h3>
+<p>Not everyone opens a web app. For the monthly meeting, CI turns the same marts into the two files finance and
+operations actually pass around, and publishes them to the
+<strong><a href="https://github.com/AshokReddy010/olist-analytics-engineering/releases/tag/business-review">business-review release</a></strong>.</p>
+<div class="wk-table"><table>
+
+<tbody>
+<tr>
+<td style="text-align: left;"><img loading="lazy" alt="The workbook's Summary sheet" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/business-review-workbook.jpg" /></td>
+<td style="text-align: left;"><img loading="lazy" alt="The deck's headline slide" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/business-review-headline.jpg" /></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>The workbook is a model, not a paste.</strong> The warehouse figures go in as raw counts and sums (blue); every rate, average, share and change is an Excel formula (624 of them). The month on the Summary sheet is a drop-down: pick March 2018 and Summary, States and Categories recalculate for it. The Sellers sheet takes the scorecard thresholds as editable inputs and re-flags sellers when you change them.</td>
+<td style="text-align: left;"><strong>The deck states what the data shows.</strong> Eight slides with native, editable charts. No headline is typed in: "Revenue of R$997k, up 51% on a year ago and down 4.1% on July" is computed, so the deck stays true for any month. Run it for March 2018 and the headline becomes "Revenue of R$1.15m, up 171% on a year ago and up 17.7% on February", and the states slide names ES as the state with the most late deliveries.</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img loading="lazy" alt="The deck's delivery slide" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/docs/images/business-review-delivery.jpg" /></figure>
+<p>How it is kept honest:</p>
+<ul>
+<li><strong>One definition of each number.</strong> Revenue, orders, the late delivery rate and the review score follow the dbt
+  semantic layer, so the workbook, the deck and the app agree. A test checks that the state and category breakdowns
+  add back to the monthly totals (category revenue reconciles to order revenue to the cent).</li>
+<li><strong>The formulas are tested, not just written.</strong> In CI, LibreOffice opens the workbook with the month switched to
+  March 2018 and recalculates it; the test compares Summary, States and Categories with the warehouse and fails on
+  any <code>#VALUE!</code>, <code>#REF!</code> or <code>#DIV/0!</code>.</li>
+<li><strong>Partial months are left out by a rule, not by hand.</strong> A month is reported when it has at least 500 orders, which
+  keeps January 2017 to August 2018: the public extract has a gap in late 2016 and stops part-way through September
+  2018.</li>
+</ul>
+<pre><code class="language-bash">python -m reporting.business_review                   # the latest complete month, into reports/
+python -m reporting.business_review --month 2018-03   # any reported month
+</code></pre>
+<p>The <a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/github/workflows/business-review.yml">Business review workflow</a> runs on every change to the models or the
+report, and on demand with a month.</p>
 <h3 id="wk-testing-and-quality-gates">Testing and quality gates</h3>
 <p>Every pull request and every merge to <code>main</code> runs all of this in GitHub Actions; nothing deploys unless it passes.</p>
 <div class="wk-table"><table>
@@ -458,6 +497,22 @@ caused a server error), and the full Playwright suite against the deployed URL.<
 <li>The average close rate in the test period is 10.5%. Calling only the 200 highest-scored leads would reach leads that close at 23.0%, about 46 sellers instead of 21.</li>
 <li>This is a modest model. A simple rule (rank leads by their channel's past close rate) already gives 1.85x, so the landing page and weekday add a real but limited improvement on top of the channel.</li>
 <li>With so few features it is a way to order a call list, not a replacement for sales judgement.</li>
+</ul>
+<h4 id="wk-late-delivery-and-review-scores-r">Late delivery and review scores (R)</h4>
+<p><strong><a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/analysis/delivery_reviews/study.md">Read the study</a></strong>: a statistical analysis in R of 95,560 delivered,
+reviewed orders.</p>
+<figure><img loading="lazy" alt="Average review score by delivery against the promised date" src="https://raw.githubusercontent.com/AshokReddy010/olist-analytics-engineering/main/analysis/delivery_reviews/figures/dose-response-1.png" /></figure>
+<ul>
+<li>A late order is reviewed <strong>1.93 stars lower</strong> than an on-time order <strong>from the same seller</strong> (95%
+  interval 1.88 to 1.99). It is 16.3 times as likely to get a one or two star review.</li>
+<li>The estimate holds across three models: the raw gap; one with order value, freight, items, state and month; and
+  a within-seller model with errors clustered by seller. So it is not that weak sellers are both late and poorly
+  reviewed for other reasons.</li>
+<li>The late share alone explains 84% of the month-to-month movement in the marketplace's average review,
+  including the dip of February and March 2018.</li>
+<li>Methods: bootstrap intervals, robust and clustered standard errors (sandwich, lmtest), a logistic model for negative
+  reviews, and a dose-response view by days late. CI rebuilds the warehouse, reruns the study and fails if the
+  findings drift from the committed write-up (<a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/github/workflows/delivery-study.yml">workflow</a>).</li>
 </ul>
 <h3 id="wk-data-quality-checks-that-found-something">Data quality checks that found something</h3>
 <p>The project has 80 dbt tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:</p>
@@ -796,7 +851,7 @@ Power BI in <code>exports/</code>).</p>
 </table></div>
 <h3 id="wk-tools">Tools</h3>
 <p>dbt Core, dbt-duckdb, DuckDB, dbt_utils, MetricFlow (dbt semantic layer), SQL, Python (pandas, scikit-learn),
-FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX).</p>
+FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX), Excel and PowerPoint (openpyxl, python-pptx), LibreOffice, R (dplyr, ggplot2, sandwich, lmtest, R Markdown).</p>
 <h3 id="wk-data">Data</h3>
 <p><a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a> and
 <a href="https://www.kaggle.com/datasets/olistbr/marketing-funnel-olist">Marketing Funnel by Olist</a>, both from Kaggle. Orders
