@@ -1,5 +1,445 @@
 [
  {
+  "title": "LedgerWatch: Reconciliation, Monitoring and Credit Risk for a Real Bank",
+  "highlight": "a Real Bank",
+  "description": "A Snowflake and dbt platform over 1,056,320 postings of a Czech bank (1993–1998), with masking and row-level security enforced in the warehouse, and an operations console in FastAPI and React where analysts work alerts as cases and compliance officers decide them. The ledger reconciles to the crown on 217,691 account-days, and the remaining gaps trace to interest postings rounded to 0.1 CZK.",
+  "tags": [
+   "Snowflake",
+   "dbt",
+   "SQL",
+   "Python",
+   "Snowpark",
+   "FastAPI",
+   "React",
+   "TypeScript",
+   "PostgreSQL",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "link": "https://github.com/AshokReddy010/ledgerwatch",
+  "demo": "https://ledgerwatch-6ru8.onrender.com",
+  "demoLabel": "Open the live console",
+  "spec": [
+   [
+    "postings",
+    "1,056,320 on 4,500 accounts"
+   ],
+   [
+    "years",
+    "1993–1998"
+   ],
+   [
+    "dbt",
+    "22 models, 66 tests"
+   ],
+   [
+    "alerts",
+    "319 from four scenarios"
+   ],
+   [
+    "credit",
+    "AUC 0.88, 0.93 on later loans"
+   ],
+   [
+    "tests",
+    "38 API, 27 browser"
+   ],
+   [
+    "deploy",
+    "Docker on Render, on green CI"
+   ]
+  ],
+  "shots": [
+   {
+    "image": "lw-queue.jpg",
+    "caption": "Alert queue with case status"
+   },
+   {
+    "image": "lw-reconciliation.jpg",
+    "caption": "What moved the reconciliation gap"
+   },
+   {
+    "image": "lw-case.jpg",
+    "caption": "An escalated case, four eyes"
+   },
+   {
+    "image": "lw-loan.jpg",
+    "caption": "A credit score explained input by input"
+   }
+  ],
+  "case": [
+   {
+    "heading": "Problem",
+    "text": "A bank has to prove its balances agree with its postings, catch suspicious patterns in the flow of money, and price credit fairly, while each employee sees only the customers their role allows."
+   },
+   {
+    "heading": "Approach",
+    "items": [
+     "Load: the original bank files go into Snowflake with PUT and COPY; December 1998 arrives day by day through a task, a stream and a merge.",
+     "Model: 22 dbt models in staging, core, reconciliation, monitoring and credit layers, with 66 tests; the same project builds on DuckDB, and ten business results agree between the engines.",
+     "Govern: masking and row-access policies in Snowflake, checked as each role on every CI run; CI signs in through workload identity federation, with no stored password or key.",
+     "Serve: a FastAPI and React console with a four-eyes case workflow, optimistic locking and an append-only audit trail, deployed only when every test passes."
+    ]
+   },
+   {
+    "heading": "Architecture",
+    "wide": true,
+    "flow": [
+     {
+      "title": "Bank files",
+      "text": "8 tables, plus 31 daily December files"
+     },
+     {
+      "title": "Snowflake",
+      "text": "COPY, task, stream, merge; policies"
+     },
+     {
+      "title": "dbt",
+      "text": "22 models, 66 tests, Snowpark credit model"
+     },
+     [
+      {
+       "title": "Console",
+       "text": "FastAPI, React, PostgreSQL cases"
+      },
+      {
+       "title": "Credit report",
+       "text": "validation and fairness checks"
+      }
+     ]
+    ]
+   },
+   {
+    "heading": "What I found",
+    "items": [
+     "Reconciliation: balances match postings to the crown on 217,691 account-days; no gap exceeds 2.80 CZK, and 44,310 of the 46,522 days the gap moved were interest days.",
+     "Monitoring: cash deposits stop at 49,999 CZK, so the structuring rule looks just under that line; raising the pass-through minimum to 50,000 CZK cut its alerts from 5,040 to 156.",
+     "Credit: the scorecard scores AUC 0.88 in repeated cross-validation and 0.93 on 1997–98 loans it never saw, and passes the four-fifths test for gender and age (0.97 and 0.92)."
+    ]
+   }
+  ]
+ },
+ {
+  "title": "RxSentinel: Medicare Part D Prescriber Risk",
+  "highlight": "Prescriber Risk",
+  "description": "Five years of CMS Part D prescribing, Open Payments and OIG exclusion data in a governed Databricks lakehouse. Every one of 1,108,526 prescribers is scored against their specialty and state peers, the score is checked against who was later excluded from Medicare, and the result is served as a pseudonymous review desk.",
+  "tags": [
+   "Databricks",
+   "PySpark",
+   "Delta Lake",
+   "Unity Catalog",
+   "dbt",
+   "DuckDB",
+   "FastAPI",
+   "React",
+   "Power BI",
+   "Tableau",
+   "Healthcare"
+  ],
+  "link": "https://github.com/AshokReddy010/medicare-cost-analysis",
+  "demo": "https://rxsentinel-4q2x.onrender.com",
+  "demoLabel": "Open the review desk",
+  "spec": [
+   [
+    "prescribers",
+    "1,108,526 scored in 2024"
+   ],
+   [
+    "flagged",
+    "8,382 (0.8%)"
+   ],
+   [
+    "sources",
+    "21 source-years, 2020–2024"
+   ],
+   [
+    "back-test",
+    "15.1× base rate in top 1,000"
+   ],
+   [
+    "risk scores",
+    "3,600 match CMS software"
+   ],
+   [
+    "Power BI",
+    "36 DAX measures, RLS"
+   ],
+   [
+    "platform",
+    "Databricks, Unity Catalog"
+   ]
+  ],
+  "shots": [
+   {
+    "image": "rx-desk.jpg",
+    "caption": "The 2024 review queue"
+   },
+   {
+    "image": "rx-dossier.jpg",
+    "caption": "A prescriber against peers"
+   },
+   {
+    "image": "rx-study.jpg",
+    "caption": "The industry payments study"
+   },
+   {
+    "image": "rx-powerbi.jpg",
+    "caption": "Power BI overview"
+   }
+  ],
+  "case": [
+   {
+    "heading": "Problem",
+    "text": "Which of Medicare's 1.1 million Part D prescribers stand far outside their own peers, on what, and does money from drug makers change what doctors prescribe?"
+   },
+   {
+    "heading": "Approach",
+    "items": [
+     "Land: 21 source-years discovered from the publishers' catalogs, header-checked and converted to Parquet with lineage columns.",
+     "Lakehouse: bronze exactly once per file, silver with typing rules and quarantine, gold with peer benchmarks, robust z-scores and an isolation forest; Unity Catalog masks, row filter and grants as code.",
+     "Validate: scores from 2020 checked against who the HHS Inspector General excluded later.",
+     "Study: Callaway–Sant'Anna event studies of the most-promoted brands with matched controls."
+    ]
+   },
+   {
+    "heading": "Architecture",
+    "wide": true,
+    "flow": [
+     {
+      "title": "CMS, Open Payments, OIG",
+      "text": "discovered and contract-checked"
+     },
+     {
+      "title": "Databricks",
+      "text": "bronze, silver, gold in Delta Lake"
+     },
+     {
+      "title": "De-identified export",
+      "text": "salted pseudonyms, small cells suppressed"
+     },
+     [
+      {
+       "title": "Review desk",
+       "text": "dbt on DuckDB, FastAPI, React"
+      },
+      {
+       "title": "Power BI and Tableau",
+       "text": "36 DAX measures, public dashboard"
+      }
+     ]
+    ]
+   },
+   {
+    "heading": "What I found",
+    "items": [
+     "Outliers: 8,382 of 1,108,526 prescribers stand far outside their peers in 2024; they account for $5.1 billion of drug cost, 1.8% of the spending scored.",
+     "Validation: among the 1,000 highest scores on 2020 data, 15 prescribers were later excluded, 15.1 times the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.",
+     "Payments: for 7 of the 8 most-promoted brands, paid doctors were already prescribing more before the first payment, so the rise after payment is reported as association, not cause."
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Olist Marketplace Intelligence: Analytics Engineering",
+  "highlight": "Analytics Engineering",
+  "description": "Raw Olist e-commerce and marketing files modelled with dbt into a tested star schema in DuckDB, metrics defined once in the dbt semantic layer, and a FastAPI service serving a 13-page React app for running the marketplace, with a monthly Excel and PowerPoint business review built by CI.",
+  "tags": [
+   "dbt",
+   "DuckDB",
+   "MetricFlow",
+   "SQL",
+   "Python",
+   "FastAPI",
+   "React",
+   "TypeScript",
+   "R",
+   "Power BI",
+   "GitHub Actions"
+  ],
+  "link": "https://github.com/AshokReddy010/olist-analytics-engineering",
+  "spec": [
+   [
+    "models",
+    "31 (staging, intermediate, marts)"
+   ],
+   [
+    "data tests",
+    "112, plus 4 unit tests"
+   ],
+   [
+    "metrics",
+    "13 in the semantic layer"
+   ],
+   [
+    "API",
+    "40 endpoints, 38 tests"
+   ],
+   [
+    "app",
+    "13 pages, 48 browser tests"
+   ],
+   [
+    "orders",
+    "99,441"
+   ],
+   [
+    "ml",
+    "lead scoring, AUC 0.69"
+   ]
+  ],
+  "shots": [
+   {
+    "image": "ol-app-overview.jpg",
+    "caption": "The app's overview page"
+   },
+   {
+    "image": "ol-app-leads.jpg",
+    "caption": "Lead scoring, served live"
+   },
+   {
+    "image": "ol-app-forecast.jpg",
+    "caption": "Forecast and what-if"
+   },
+   {
+    "image": "ol-late.jpg",
+    "caption": "Late deliveries and reviews"
+   }
+  ],
+  "funnel": {
+   "heading": "Explore the funnel",
+   "stages": [
+    "Leads",
+    "Signed as sellers",
+    "Made a first sale"
+   ],
+   "rows": [
+    [
+     "Organic search",
+     2296,
+     271,
+     112
+    ],
+    [
+     "Paid search",
+     1586,
+     195,
+     101
+    ],
+    [
+     "Social",
+     1350,
+     75,
+     31
+    ],
+    [
+     "Unknown",
+     1159,
+     193,
+     85
+    ],
+    [
+     "Direct traffic",
+     499,
+     56,
+     31
+    ],
+    [
+     "Email",
+     493,
+     15,
+     6
+    ],
+    [
+     "Referral",
+     284,
+     24,
+     9
+    ],
+    [
+     "Other",
+     150,
+     4,
+     2
+    ],
+    [
+     "Display",
+     118,
+     6,
+     2
+    ],
+    [
+     "Other publicity",
+     65,
+     3,
+     0
+    ]
+   ]
+  },
+  "case": [
+   {
+    "heading": "Problem",
+    "text": "A marketplace needs to know which marketing channels bring sellers who actually sign, whether customers come back after their first order, and which new leads the sales team should call first. The raw data is ten separate files that cannot answer any of that until it is cleaned, joined and tested."
+   },
+   {
+    "heading": "Approach",
+    "items": [
+     "Model: 31 dbt models in staging, intermediate and mart layers, a star schema with a date dimension, and a snapshot feeding a type 2 seller history.",
+     "Metrics: 13 business metrics defined once in the dbt semantic layer and served to every consumer.",
+     "Serve: FastAPI with 40 typed endpoints and a read-only DuckDB serving database; a 13-page React and TypeScript app with types generated from the API.",
+     "Quality and delivery: 112 data tests, enforced model contracts and a reconciliation test; CI runs end-to-end tests, builds the Docker image and deploys on every merge."
+    ]
+   },
+   {
+    "heading": "Architecture",
+    "wide": true,
+    "flow": [
+     {
+      "title": "Raw CSV files",
+      "text": "10 Olist tables"
+     },
+     {
+      "title": "dbt on DuckDB",
+      "text": "31 models, 112 tests, SCD2"
+     },
+     {
+      "title": "Semantic layer",
+      "text": "13 metrics, MetricFlow"
+     },
+     [
+      {
+       "title": "FastAPI and React",
+       "text": "13-page app on Render"
+      },
+      {
+       "title": "Business review",
+       "text": "Excel and PowerPoint by CI"
+      }
+     ]
+    ]
+   },
+   {
+    "heading": "What I found",
+    "items": [
+     "Funnel: 8,000 leads became 842 signed sellers (10.5%), and 379 of those went on to make a sale.",
+     "Channels: paid search closes at 12.3%, social at 5.6%. Leads with an untracked origin close best at 16.6%, so fixing the tracking is the first recommendation.",
+     "Retention: only 3.04% of 94,990 customers ever placed a second order, so sales depend on new customers.",
+     "Lead scoring: tested on the 2,000 most recent leads, the top 10% of scores close at 23.0% against a 10.5% average (2.18x).",
+     "Delivery: a late order is reviewed 1.93 stars lower than an on-time order from the same seller (95% interval 1.88 to 1.99), shown in an R study."
+    ]
+   },
+   {
+    "heading": "What the tests caught",
+    "items": [
+     "Payments: 249 of 98,665 orders (0.25%) do not match their order value by more than 1.00.",
+     "Translations: 2 product categories are missing an English name.",
+     "Dates: 1 signed lead has a close date before its first contact date."
+    ]
+   }
+  ],
+  "demo": "https://olist-analytics-engineering.onrender.com",
+  "demoLabel": "Open the live app"
+ },
+ {
   "title": "Do ESG Funds Vote Like ESG Funds?",
   "highlight": "Vote",
   "description": "I collected three years of fund voting records from the SEC, 73.8 million votes from 12,416 funds, to test whether funds with ESG in their name vote differently from ordinary funds. They do, a little: the fund house a fund belongs to predicts its votes better than its label.",
@@ -126,101 +566,6 @@
   ],
   "demo": "https://ashokreddy010.github.io/fund-proxy-voting/",
   "demoLabel": "Open the vote explorer"
- },
- {
-  "title": "Same Diagnosis, Different Bill",
-  "highlight": "Different Bill",
-  "description": "Every public release of CMS's Medicare inpatient data, 2013 to 2024, modelled in dbt and DuckDB to compare what hospitals bill with what they are paid for the same diagnosis. In 2024 hospitals billed $5.03 for every $1 of payment, and for sepsis the 90th-percentile hospital bills 4.4 times what the 10th does while being paid only 1.8 times as much.",
-  "tags": [
-   "dbt",
-   "DuckDB",
-   "SQL",
-   "Python",
-   "pandas",
-   "GitHub Actions",
-   "Data modelling",
-   "Healthcare"
-  ],
-  "link": "https://github.com/AshokReddy010/medicare-cost-analysis",
-  "demo": "https://ashokreddy010.github.io/medicare-cost-analysis/",
-  "demoLabel": "Open the dashboard",
-  "spec": [
-   [
-    "source",
-    "CMS inpatient, by provider and service"
-   ],
-   [
-    "years",
-    "2013–2024"
-   ],
-   [
-    "rows",
-    "2.13 million"
-   ],
-   [
-    "hospitals",
-    "2,906 in 2024"
-   ],
-   [
-    "dbt",
-    "11 models, 27 tests"
-   ],
-   [
-    "method",
-    "case-mix-adjusted indices"
-   ],
-   [
-    "refresh",
-    "monthly, GitHub Actions"
-   ]
-  ],
-  "shots": [
-   {
-    "image": "med-strip.jpg",
-    "caption": "Every hospital, billed vs paid"
-   },
-   {
-    "image": "med-states.jpg",
-    "caption": "States after case-mix adjustment"
-   }
-  ],
-  "case": [
-   {
-    "heading": "Problem",
-    "text": "List prices for the same hospital stay vary wildly, but payment is set by Medicare's formula. Comparing hospitals fairly means removing the effect of what each one treats."
-   },
-   {
-    "heading": "Approach",
-    "items": [
-     "Ingest: file URLs come from the data.gov catalog, so new years load automatically; renamed columns are mapped by alias and an unknown layout fails the job.",
-     "Model: staging, a national DRG-year yardstick, and marts for hospitals, states, area types and DRG price spreads.",
-     "Adjust: each hospital's dollars divided by the yardstick for its own diagnoses and volumes, so 1.00 is the national average.",
-     "Test: keys, ranges, relationships, and a reconciliation test that every discharge and dollar reaches every mart."
-    ]
-   },
-   {
-    "heading": "Architecture",
-    "wide": true,
-    "flow": [
-     {
-      "title": "data.gov + CMS",
-      "text": "12 yearly CSV releases"
-     },
-     {
-      "title": "Python ingest",
-      "text": "alias mapping, one Parquet file per year"
-     },
-     {
-      "title": "dbt + DuckDB",
-      "text": "staging, yardstick, marts, tests"
-     },
-     {
-      "title": "Dashboard",
-      "text": "JSON export and a findings section written from the data"
-     }
-    ]
-   }
-  ]
  },
  {
   "title": "SQL Bench: Text-to-SQL Evaluated by Answers",
@@ -601,190 +946,6 @@
   ],
   "demo": "https://ashokreddy010.github.io/data-validation-framework/",
   "demoLabel": "Open the live console"
- },
- {
-  "title": "Olist Analytics Engineering with dbt and DuckDB",
-  "highlight": "Engineering",
-  "description": "An end-to-end analytics engineering project on a public e-commerce and marketing dataset. Raw files are modelled into tested, documented tables with dbt, checked automatically on every push, and then used for a Power BI dashboard and a model that ranks sales leads by how likely they are to sign.",
-  "tags": [
-   "dbt",
-   "DuckDB",
-   "SQL",
-   "Python",
-   "scikit-learn",
-   "Power BI",
-   "DAX",
-   "GitHub Actions"
-  ],
-  "link": "https://github.com/AshokReddy010/olist-analytics-engineering",
-  "spec": [
-   [
-    "models",
-    "24 (staging, intermediate, marts)"
-   ],
-   [
-    "tests",
-    "80, run on every push"
-   ],
-   [
-    "orders",
-    "99,441"
-   ],
-   [
-    "leads",
-    "8,000"
-   ],
-   [
-    "dashboard",
-    "Power BI, 2 pages"
-   ],
-   [
-    "ml",
-    "lead scoring, AUC 0.69"
-   ]
-  ],
-  "shots": [
-   {
-    "image": "ol-late.jpg",
-    "caption": "Late deliveries and reviews"
-   },
-   {
-    "image": "funnel.png",
-    "caption": "Seller acquisition funnel"
-   },
-   {
-    "image": "retention.png",
-    "caption": "Customer retention by cohort"
-   }
-  ],
-  "funnel": {
-   "heading": "Explore the funnel",
-   "stages": [
-    "Leads",
-    "Signed as sellers",
-    "Made a first sale"
-   ],
-   "rows": [
-    [
-     "Organic search",
-     2296,
-     271,
-     112
-    ],
-    [
-     "Paid search",
-     1586,
-     195,
-     101
-    ],
-    [
-     "Social",
-     1350,
-     75,
-     31
-    ],
-    [
-     "Unknown",
-     1159,
-     193,
-     85
-    ],
-    [
-     "Direct traffic",
-     499,
-     56,
-     31
-    ],
-    [
-     "Email",
-     493,
-     15,
-     6
-    ],
-    [
-     "Referral",
-     284,
-     24,
-     9
-    ],
-    [
-     "Other",
-     150,
-     4,
-     2
-    ],
-    [
-     "Display",
-     118,
-     6,
-     2
-    ],
-    [
-     "Other publicity",
-     65,
-     3,
-     0
-    ]
-   ]
-  },
-  "case": [
-   {
-    "heading": "Problem",
-    "text": "A marketplace needs to know which marketing channels bring sellers who actually sign, whether customers come back after their first order, and which new leads the sales team should call first. The raw data is ten separate files that cannot answer any of that until it is cleaned, joined and tested."
-   },
-   {
-    "heading": "Approach",
-    "items": [
-     "Staging: one model per raw file to rename columns, fix types and clean keys.",
-     "Intermediate: order items and payments summed per order, the latest review kept, products translated.",
-     "Marts: fact and dimension tables plus reporting tables for the funnel and cohort retention. The orders table loads incrementally.",
-     "Quality: 80 tests, including a custom check that payments reconcile to order value, run by GitHub Actions on every push."
-    ]
-   },
-   {
-    "heading": "Architecture",
-    "wide": true,
-    "flow": [
-     {
-      "title": "Raw CSV files",
-      "text": "10 tables: orders, items, payments, reviews, products, sellers, leads, deals"
-     },
-     {
-      "title": "dbt on DuckDB",
-      "text": "staging, intermediate and marts, with 80 tests and CI"
-     },
-     [
-      {
-       "title": "Power BI",
-       "text": "funnel and retention pages"
-      },
-      {
-       "title": "Lead scoring",
-       "text": "logistic regression in Python"
-      }
-     ]
-    ]
-   },
-   {
-    "heading": "What I found",
-    "items": [
-     "Funnel: 8,000 leads became 842 signed sellers (10.5%), and 379 of those went on to make a sale.",
-     "Channels: paid search closes at 12.3%, social at 5.6%. Leads with an untracked origin close best at 16.6%, so fixing the tracking is the first recommendation.",
-     "Retention: only 3.04% of 94,990 customers ever placed a second order, so sales depend on new customers.",
-     "Lead scoring: tested on the 2,000 most recent leads, the top 10% of scores close at 23.0% against a 10.5% average (2.18x)."
-    ]
-   },
-   {
-    "heading": "What the tests caught",
-    "items": [
-     "Payments: 249 of 98,665 orders (0.25%) do not match their order value by more than 1.00.",
-     "Translations: 2 product categories are missing an English name.",
-     "Dates: 1 signed lead has a close date before its first contact date."
-    ]
-   }
-  ],
-  "demo": "https://ashokreddy010.github.io/olist-analytics-engineering/",
-  "demoLabel": "Open the dashboard"
  },
  {
   "title": "A/B Testing Toolkit in Python",

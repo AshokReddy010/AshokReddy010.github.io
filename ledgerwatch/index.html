@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LedgerWatch Console</title>
+<meta name="description" content="Bank reconciliation, monitoring and credit risk on 1,056,320 real postings, with a FastAPI and React console for alert cases.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
+<style>
+body { margin: 0; padding: 0 16px 64px; }
+.app { padding-block: 28px 8px; }
+.app-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .app-grid { grid-template-columns: minmax(0, 1fr); } }
+.app-view { min-width: 0; background: var(--wk-paper); border: 1px solid var(--wk-line); border-radius: 12px; overflow: hidden; box-shadow: var(--wk-shadow); }
+.app-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--wk-line); background: var(--wk-sunk); }
+.app-tabs button { font: 500 14px/1 var(--wk-sans); color: var(--wk-ink2); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.app-tabs button[aria-selected="true"] { background: var(--wk-paper); border-color: var(--wk-line); color: var(--wk-ink); }
+.app-tabs button:focus-visible { outline: 2px solid var(--wk-accent); outline-offset: 1px; }
+.app-view figure { margin: 0; }
+.app-view img { display: block; width: 100%; height: auto; }
+.app-view figcaption { padding: 10px 14px; font: 400 14px/1.45 var(--wk-sans); color: var(--wk-muted); border-top: 1px solid var(--wk-hair); }
+.app-side { display: grid; gap: 16px; }
+.app-side .wk-btn { justify-content: center; }
+.app-note { margin: 0; font: 400 14px/1.5 var(--wk-sans); color: var(--wk-muted); }
+.app-side h2 { margin: 0; font: 600 15px/1.3 var(--wk-sans); color: var(--wk-ink); }
+.app-side ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font: 400 14px/1.5 var(--wk-sans); color: var(--wk-ink2); }
+</style>
+<link rel="stylesheet" href="/assets/work.css">
+</head>
+<body class="wk wk-ledgerwatch">
+<!-- wk:top -->
+<div class="wk-bar" role="banner"><div class="wk-wrap"><a class="wk-mark" href="/" aria-label="Ashok Reddy Bhimavarapu, profile"><i aria-hidden="true">AR</i><span>Ashok Reddy Bhimavarapu</span></a><nav class="wk-crumb" aria-label="Breadcrumb"><span class="sep">/</span><a href="/work/">Work</a><span class="sep">/</span><span aria-current="page">LedgerWatch</span></nav><nav class="wk-nav" aria-label="Site"><a class="wk-hide-s" href="/work/">All work</a><a class="wk-hide-s" href="/">Profile</a><a class="wk-code" href="https://github.com/AshokReddy010/ledgerwatch" target="_blank" rel="noopener">Code</a></nav></div></div>
+<div class="wk-case" role="region" aria-labelledby="wk-title"><div class="wk-wrap">
+<div>
+<p class="wk-area"><b>Full applications</b></p>
+<h1 class="wk-title" id="wk-title">LedgerWatch: Reconciliation, Monitoring and Credit Risk for a Real Bank</h1>
+<p class="wk-dek">A Snowflake and dbt platform over 1,056,320 postings of a Czech bank (1993–1998), with masking and row-level security enforced in the warehouse, and an operations console in FastAPI and React where analysts work alerts as cases and compliance officers decide them. The ledger reconciles to the crown on 217,691 account-days, and the remaining gaps trace to interest postings rounded to 0.1 CZK.</p>
+<div class="wk-actions"><a class="wk-btn primary" href="#live">Open the live console <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v9.5m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="wk-btn" href="https://github.com/AshokReddy010/ledgerwatch" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Code on GitHub</a></div>
+<ul class="wk-tags" aria-label="Built with"><li>Snowflake</li><li>dbt</li><li>SQL</li><li>Python</li><li>Snowpark</li><li>FastAPI</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li><li>Docker</li><li>GitHub Actions</li></ul>
+</div>
+<div class="wk-spec" role="complementary" aria-label="Key facts"><p class="wk-spec-h">Key facts</p><dl><div><dt>Postings</dt><dd>1,056,320 on 4,500 accounts</dd></div><div><dt>Years</dt><dd>1993–1998</dd></div><div><dt>dbt</dt><dd>22 models, 66 tests</dd></div><div><dt>Alerts</dt><dd>319 from four scenarios</dd></div><div><dt>Credit</dt><dd>AUC 0.88, 0.93 on later loans</dd></div><div><dt>Tests</dt><dd>38 API, 27 browser</dd></div><div><dt>Deploy</dt><dd>Docker on Render, on green CI</dd></div></dl></div>
+</div></div>
+<div class="wk-strip" id="live"><div class="wk-wrap"><b>Live app</b><span class="wk-meta">FastAPI, React, PostgreSQL</span><span class="wk-meta">Deployed when CI passes</span><nav class="wk-jump" aria-label="On this page"><a href="#wk-notes">Case notes</a><a href="#wk-doc">Full write-up</a></nav></div></div>
+<!-- /wk:top --><main class="app"><div class="wk-wrap app-grid">
+<div class="app-view">
+<div class="app-tabs" role="tablist" aria-label="Screens of the app"><button type="button" role="tab" id="t0" aria-controls="p0" aria-selected="true" tabindex="0">Alert queue</button><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Reconciliation</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">A case</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Credit</button></div>
+<figure role="tabpanel" id="p0" aria-labelledby="t0"><img src="/lw-queue.jpg" alt="Alerts waiting for review, with their rule and severity" width="1440" ><figcaption>Alerts waiting for review, with their rule and severity</figcaption></figure><figure role="tabpanel" id="p1" aria-labelledby="t1" hidden><img src="/lw-reconciliation.jpg" alt="Account-days compared with the bank&#x27;s balances" width="1440" loading="lazy" ><figcaption>Account-days compared with the bank&#x27;s balances</figcaption></figure><figure role="tabpanel" id="p2" aria-labelledby="t2" hidden><img src="/lw-case.jpg" alt="A case with its history and the four-eyes escalation" width="1440" loading="lazy" ><figcaption>A case with its history and the four-eyes escalation</figcaption></figure><figure role="tabpanel" id="p3" aria-labelledby="t3" hidden><img src="/lw-loan.jpg" alt="A loan&#x27;s score and the inputs that drove it" width="1440" loading="lazy" ><figcaption>A loan&#x27;s score and the inputs that drove it</figcaption></figure>
+</div>
+<aside class="app-side" aria-label="Use the live app">
+<a class="wk-btn primary" href="https://ledgerwatch-6ru8.onrender.com" target="_blank" rel="noopener">Open the live app</a>
+<p class="app-note">It runs on a free hosting tier, so the first visit after a quiet spell takes about a minute while the server starts.</p>
+<h2>Things to try</h2>
+<ol><li>Sign in as any of the four people. Each sees only what their role allows, by the same rules as the Snowflake policies.</li><li>Claim an alert, then close or escalate it with a written reason; an escalation is decided by a second compliance officer.</li><li>Look up a loan and read why the scorecard rated it as it did.</li></ol>
+</aside>
+</div></main>
+<script>
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('.app-tabs [role=tab]'));
+  function show(t) {
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t); });
+    t.addEventListener('keydown', function (ev) {
+      var k = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+      if (k) { var n = tabs[(i + k + tabs.length) % tabs.length]; show(n); n.focus(); ev.preventDefault(); }
+    });
+  });
+})();
+</script>
+<!-- wk:bottom -->
+<div class="wk-notes" id="wk-notes" role="region" aria-labelledby="wk-notes-h"><div class="wk-wrap">
+<div class="wk-notes-head"><h2 id="wk-notes-h">Case notes</h2><p>A bank has to prove its balances agree with its postings, catch suspicious patterns in the flow of money, and price credit fairly, while each employee sees only the customers their role allows.</p></div>
+<div class="wk-grid"><div class="wk-note"><h3>Approach</h3><ul><li><b>Load:</b> the original bank files go into Snowflake with PUT and COPY; December 1998 arrives day by day through a task, a stream and a merge.</li><li><b>Model:</b> 22 dbt models in staging, core, reconciliation, monitoring and credit layers, with 66 tests; the same project builds on DuckDB, and ten business results agree between the engines.</li><li><b>Govern:</b> masking and row-access policies in Snowflake, checked as each role on every CI run; CI signs in through workload identity federation, with no stored password or key.</li><li><b>Serve:</b> a FastAPI and React console with a four-eyes case workflow, optimistic locking and an append-only audit trail, deployed only when every test passes.</li></ul></div><div class="wk-note wide"><h3>Architecture</h3><div class="wk-flow"><div class="stage"><div class="box"><b>Bank files</b><span>8 tables, plus 31 daily December files</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Snowflake</b><span>COPY, task, stream, merge; policies</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>dbt</b><span>22 models, 66 tests, Snowpark credit model</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Console</b><span>FastAPI, React, PostgreSQL cases</span></div><div class="box"><b>Credit report</b><span>validation and fairness checks</span></div></div></div></div><div class="wk-note"><h3>What I found</h3><ul><li><b>Reconciliation:</b> balances match postings to the crown on 217,691 account-days; no gap exceeds 2.80 CZK, and 44,310 of the 46,522 days the gap moved were interest days.</li><li><b>Monitoring:</b> cash deposits stop at 49,999 CZK, so the structuring rule looks just under that line; raising the pass-through minimum to 50,000 CZK cut its alerts from 5,040 to 156.</li><li><b>Credit:</b> the scorecard scores AUC 0.88 in repeated cross-validation and 0.93 on 1997–98 loans it never saw, and passes the four-fifths test for gender and age (0.97 and 0.92).</li></ul></div></div>
+</div></div>
+<div class="wk-gallery" role="region" aria-labelledby="wk-gal-h"><div class="wk-wrap"><div class="wk-sec-head"><h2 id="wk-gal-h">In pictures</h2><p>Screens from the live page and the analysis. Select one to see it full size.</p></div><div class="wk-figs n3"><figure><a href="/lw-queue.jpg" target="_blank" rel="noopener"><img src="/lw-queue.jpg" alt="Alert queue with case status" loading="lazy"></a><figcaption>Alert queue with case status</figcaption></figure><figure><a href="/lw-reconciliation.jpg" target="_blank" rel="noopener"><img src="/lw-reconciliation.jpg" alt="What moved the reconciliation gap" loading="lazy"></a><figcaption>What moved the reconciliation gap</figcaption></figure><figure><a href="/lw-case.jpg" target="_blank" rel="noopener"><img src="/lw-case.jpg" alt="An escalated case, four eyes" loading="lazy"></a><figcaption>An escalated case, four eyes</figcaption></figure><figure><a href="/lw-loan.jpg" target="_blank" rel="noopener"><img src="/lw-loan.jpg" alt="A credit score explained input by input" loading="lazy"></a><figcaption>A credit score explained input by input</figcaption></figure></div></div></div>
+<div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
+<div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
+<div class="wk-doc-grid">
+<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-the-console">The console</a></li><li><a href="#wk-what-it-found">What it found</a></li><li><a href="#wk-how-it-s-built">How it's built</a></li><li><a href="#wk-governance-in-the-warehouse">Governance in the warehouse</a></li><li><a href="#wk-run-it">Run it</a></li><li><a href="#wk-repository">Repository</a></li></ol>
+<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Every push and pull request: data      land the bank&#x27;s files, dbt build with every test, the credit model check, the serving database, and the API&#x27;s tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app  The live app on Render deploys only after all of these checks pass on main.</span></li><li><b>Snowflake</b><span class="when">On every push</span><span>Deploy and test on Snowflake. Keyless: the job asks GitHub for an OIDC token and Snowflake&#x27;s workload identity federation accepts it for LEDGERWATCH_SVC, because the token&#x27;s subject is this repository&#x27;s &quot;snowflake&quot; environment. There is no Snowflake password, key or secret anywhere in GitHub.  Order: governance and feed objects, bulk load to 30 November 1998, the change feed for December, dbt build, policy checks as each role, then a parity check against a DuckDB build of the same project.</span></li></ul></div>
+<a class="wk-btn" href="https://github.com/AshokReddy010/ledgerwatch" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
+<article class="wk-prose"><p>Ledger reconciliation, transaction monitoring and credit risk for a real retail bank: a <strong>Snowflake</strong> and <strong>dbt</strong>
+data platform with masking and row-level security enforced in the warehouse, and an <strong>operations console</strong>
+(FastAPI and React) where analysts work alerts as cases and compliance officers decide them.</p>
+<p>The data is the bank's own: <strong>1,056,320 postings</strong> on 4,500 accounts of a Czech bank from January 1993 to
+December 1998, with the balance after every posting, 6,471 standing orders, 892 cards and 682 loans with how each
+turned out. It is the PKDD'99 "Berka" dataset, used here in its original files
+(<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/berka_data_description.pdf">description</a>) rather than a cleaned copy, because the original's rounding is
+exactly what a reconciliation has to find.</p>
+<h3 id="wk-the-console">The console</h3>
+<p><strong>▶ <a href="https://ledgerwatch-6ru8.onrender.com">Live console</a></strong> · <a href="https://ledgerwatch-6ru8.onrender.com/api/docs">API docs</a> ·
+<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/console.md">Design and runbook</a></p>
+<blockquote>
+<p>Free hosting: after 15 minutes without visitors the first page takes about a minute to wake. Sign in as any of
+the four people; each sees a different slice of the bank.</p>
+</blockquote>
+<p>The console is where the bank's people work: an alert queue with case management, an account view with the
+ledger reconciled day by day, a reconciliation desk, and a credit desk that explains every score input by input
+and scores new applications. Each person sees only what their role allows, enforced by the server with the same
+rules as the Snowflake policies. Every decision lands in an append-only audit trail. Design, security model and
+runbook: <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/console.md">docs/console.md</a>.</p>
+<div class="wk-table"><table>
+
+<tbody>
+<tr>
+<td><img loading="lazy" alt="Alert queue" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-queue.jpg" /></td>
+<td><img loading="lazy" alt="An escalated case" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-case.jpg" /></td>
+</tr>
+<tr>
+<td><strong>Alert queue.</strong> 319 alerts from four scenarios, filtered by case status, scenario and region.</td>
+<td><strong>A case.</strong> Jana escalated it; she cannot decide it, and neither can the officer who escalated, so a second compliance officer sees the report options.</td>
+</tr>
+<tr>
+<td><img loading="lazy" alt="Reconciliation" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-reconciliation.jpg" /></td>
+<td><img loading="lazy" alt="A loan explained" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-loan.jpg" /></td>
+</tr>
+<tr>
+<td><strong>Reconciliation.</strong> What moved the gap between the bank's recorded balances and its postings, and the accounts to investigate.</td>
+<td><strong>Credit.</strong> Points gained or lost per input against a typical applicant, and the main reasons.</td>
+</tr>
+<tr>
+<td><img loading="lazy" alt="Audit trail, dark theme" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-audit-dark.jpg" /></td>
+<td><img loading="lazy" alt="Regional analyst on a phone" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-phone.jpg" /></td>
+</tr>
+<tr>
+<td><strong>Audit trail</strong> (compliance only): every decision and every view of unmasked personal data.</td>
+<td><strong>On a phone,</strong> as the south Moravia analyst: only his region exists for him.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Case workflow:</strong> claim, close or escalate with a written reason. Four eyes on escalations: the officer who
+  decides is never the one who escalated. Optimistic locking means two people acting at once cannot overwrite each
+  other, and a test races them to prove it.</li>
+<li><strong>Backend:</strong> FastAPI with typed request and response models, OpenAPI docs, PostgreSQL for cases via SQLAlchemy
+  and Alembic migrations, a read-only DuckDB copy of the marts for the data, JSON logs with request IDs, readiness
+  checks, a CSP and HttpOnly SameSite cookies, rate limiting.</li>
+<li><strong>Frontend:</strong> React and TypeScript with a client generated from the API's OpenAPI schema, hand-drawn SVG charts,
+  light and dark themes, keyboard and screen-reader accessible (axe checks every page), works on a phone.</li>
+<li><strong>Tested end to end:</strong> 38 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
+  API. CI then builds and runs the Docker image, and the live app deploys only when everything passes.</li>
+</ul>
+<h3 id="wk-what-it-found">What it found</h3>
+<p><strong>The ledger reconciles, and the differences have one cause.</strong> Rebuilding every account's closing balance from
+its postings, day by day, matches the bank's recorded balance on 217,691 account-days to the crown. The remaining
+days differ by at most 2.80 CZK. Of the 46,522 days on which the gap moved, 44,310 were interest days: the bank
+rounded each interest posting to 0.1 CZK but kept the balance unrounded, which adds up to −901.20 CZK across the
+bank. Only two movements over 1 CZK have no interest posting behind them.</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th>Accounts</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reconciled to the crown</td>
+<td>68</td>
+</tr>
+<tr>
+<td>Rounding only (gap never over 1 CZK)</td>
+<td>4,364</td>
+</tr>
+<tr>
+<td>Needs investigation (gap over 1 CZK on some day)</td>
+<td>68</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Standing orders don't always run.</strong> Of 6,471 orders on file, 5,707 executed every month. 128 missed 395 months
+between them, 254 stopped while still on file, and 382 never ran at all, including all 341 leasing orders and 35
+loan orders on accounts that have no loan.</p>
+<p><strong>Bad loans show up in the postings.</strong> Every loan that went bad (statuses B and D) is behind on its installments
+in the ledger, and bad loans took 53 days on average to their first repayment against 14 for good ones
+(medians 23 and 14).</p>
+<p><strong>Monitoring at a volume analysts can work.</strong> Four AML-style scenarios, with thresholds tuned on a grid
+(<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/models/marts/monitoring/mon_threshold_tuning.sql"><code>mon_threshold_tuning</code></a>) rather than guessed:</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Rule</th>
+<th>Alerts</th>
+<th>Accounts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structuring</td>
+<td>3+ cash deposits in 7 days, each 40,000–49,999 CZK</td>
+<td>57</td>
+<td>54</td>
+</tr>
+<tr>
+<td>Pass-through</td>
+<td>90% of an inflow out again within 3 days, 50,000 CZK or more</td>
+<td>156</td>
+<td>92</td>
+</tr>
+<tr>
+<td>Turnover spike</td>
+<td>a month's credits 5× the account's trailing average, 150,000 CZK or more</td>
+<td>95</td>
+<td>93</td>
+</tr>
+<tr>
+<td>Dormant reactivation</td>
+<td>30,000 CZK or more after 180 quiet days</td>
+<td>11</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cash deposits in this bank stop at 49,999 CZK, so the structuring rule looks just under that line. Raising the
+pass-through minimum from 30,000 to 50,000 CZK cut its alerts from 5,040 to 156.</p>
+<p><strong>A credit score that ranks and is calibrated.</strong> A logistic scorecard on six months of pre-loan account behaviour
+scores <strong>AUC 0.88</strong> in repeated cross-validation and 0.93 on 1997–98 loans it never saw. Out-of-fold
+probabilities track observed default rates in every fifth of the book (riskiest fifth: 38.6% predicted, 38.0%
+observed), and a third of band D loans defaulted against under 1% in bands A and B. Gender and age are not
+inputs, and the score passes the four-fifths test for both (adverse impact ratios 0.97 and 0.92). The full validation is in <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/credit_model.md">docs/credit_model.md</a>.</p>
+<h3 id="wk-how-it-s-built">How it's built</h3>
+<pre><code class="language-mermaid">flowchart TB
+    files[&quot;Bank files&lt;br/&gt;8 tables, .asc&quot;] --&gt;|PUT + COPY| raw[&quot;RAW&lt;br/&gt;to 30 Nov 1998&quot;]
+    daily[&quot;31 daily files&lt;br/&gt;December 1998&quot;] --&gt;|task: COPY| landing[&quot;OPS.trans_landing&quot;]
+    landing --&gt;|stream| merge[&quot;task: MERGE&lt;br/&gt;dedup on trans_id&quot;]
+    merge --&gt; raw
+    raw --&gt; stg[&quot;staging&lt;br/&gt;decode Czech codes&quot;]
+    stg --&gt; core[&quot;core&lt;br/&gt;dims, incremental facts&quot;]
+    stg --&gt; rec[&quot;reconciliation&quot;]
+    core --&gt; mon[&quot;monitoring&quot;]
+    core --&gt; credit[&quot;credit&lt;br/&gt;Snowpark Python model&quot;]
+    core -. masking + row access policies .-&gt; users[&quot;analyst · regional analyst · compliance&quot;]
+</code></pre>
+<ul>
+<li><strong>Snowflake</strong>: RAW is loaded with <code>PUT</code>/<code>COPY</code>. December 1998 arrives as one file per day: a task copies new
+  files into a landing table, a stream picks up the new rows, and a child task merges them into <code>RAW.TRANS</code>
+  (<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/snowflake/20_change_feed.sql"><code>20_change_feed.sql</code></a>). Every CI run rebuilds RAW from the files and then runs
+  the feed, so each green run shows 1,032,767 postings bulk-loaded and 23,553 delivered by the tasks.</li>
+<li><strong>dbt</strong> (22 models, 66 tests): staging decodes the Czech codes and the birth number, which adds 50 to the month
+  for women. <code>fct_transactions</code> is incremental (<code>merge</code> on Snowflake). The credit model is a
+  <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/models/marts/credit/credit_loan_scores.py">dbt Python model</a> that runs as Snowpark inside Snowflake.</li>
+<li><strong>One project, two engines</strong>: the same dbt project builds on DuckDB (local and CI) and on Snowflake, through
+  dispatch macros in <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/macros/portable.sql"><code>portable.sql</code></a>. CI builds both and
+  <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/scripts/parity_check.py"><code>parity_check.py</code></a> confirms ten business results agree between them.</li>
+<li><strong>Cost control</strong>: an extra-small warehouse with 60-second auto-suspend under a resource monitor capped at 40
+  credits a month. The tasks stay suspended and run on demand from CI.</li>
+</ul>
+<h3 id="wk-governance-in-the-warehouse">Governance in the warehouse</h3>
+<p>Access is enforced by Snowflake policies, not by what a dashboard happens to show:
+<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/snowflake/00_bootstrap.sql"><code>00_bootstrap.sql</code></a> sets up the roles and
+<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/snowflake/10_governance.sql"><code>10_governance.sql</code></a> the policies.</p>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Birth date</th>
+<th>Gender</th>
+<th>Partner account</th>
+<th>Regions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEDGERWATCH_ANALYST</code></td>
+<td>year only (1 January)</td>
+<td>hidden</td>
+<td><code>*****</code> + last 3 digits</td>
+<td>all 8</td>
+</tr>
+<tr>
+<td><code>LEDGERWATCH_ANALYST_SOUTH_MORAVIA</code></td>
+<td>year only</td>
+<td>hidden</td>
+<td>masked</td>
+<td>south Moravia only</td>
+</tr>
+<tr>
+<td><code>LEDGERWATCH_COMPLIANCE</code></td>
+<td>full</td>
+<td>shown</td>
+<td>full</td>
+<td>all 8</td>
+</tr>
+</tbody>
+</table></div>
+<p>dbt post-hooks attach the masking policies, the <code>PII</code> tag and a row access policy driven by an entitlements table.
+After every build, <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/scripts/check_governance.py"><code>check_governance.py</code></a> signs in as each role and fails the run if
+the role sees more than it should. From the latest run:</p>
+<pre><code>PASS analyst: all 5,369 birth dates masked to 1 January (5,369)
+PASS analyst: gender hidden (0 visible)
+PASS analyst: 295,389 of 295,389 partner accounts masked
+PASS regional analyst: accounts limited to ['south Moravia']
+PASS regional analyst: alerts limited to ['south Moravia']
+PASS compliance: real birth dates (17 on 1 January) and gender
+PASS compliance: alerts in all 8 regions
+</code></pre>
+<p><strong>No stored credentials.</strong> GitHub Actions signs in to Snowflake with workload identity federation: the job
+requests a short-lived OIDC token from GitHub, and Snowflake accepts it for the service user <code>LEDGERWATCH_SVC</code>
+only when the token's subject is this repository's <code>snowflake</code> environment, named by its immutable owner and
+repository IDs. There is no password, key or secret in the repository or in GitHub. The service user also has
+secondary roles turned off, so a session can never combine compliance access with an analyst's.</p>
+<h3 id="wk-run-it">Run it</h3>
+<p>The console, after the data build below: see <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/console.md#run-it-locally">docs/console.md</a>.</p>
+<p>The data platform, locally on DuckDB:</p>
+<pre><code class="language-bash">pip install -r requirements-dev.txt
+dbt deps --profiles-dir .
+python scripts/load_raw.py              # lands the 8 files in ledgerwatch.duckdb and checks row counts
+dbt build --profiles-dir .              # 22 models, 66 tests
+python scripts/credit_report.py         # rewrites docs/credit_model.md and its figures
+</code></pre>
+<p>On Snowflake, run once as <code>ACCOUNTADMIN</code>: <code>snowflake/00_bootstrap.sql</code>, then the
+<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/github/workflows/snowflake.yml">Snowflake workflow</a> does the rest (governance objects, load, change feed,
+<code>dbt build --target snowflake</code>, governance and parity checks).</p>
+<h3 id="wk-repository">Repository</h3>
+<div class="wk-table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/raw/</code></td>
+<td>the bank's original files, gzipped</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>loaders, the change-feed runner, governance and parity checks, the credit report</td>
+</tr>
+<tr>
+<td><code>snowflake/</code></td>
+<td>account setup, policies, change-feed objects</td>
+</tr>
+<tr>
+<td><code>models/</code></td>
+<td>staging, intermediate, and marts for core, reconciliation, monitoring and credit</td>
+</tr>
+<tr>
+<td><code>macros/</code></td>
+<td>engine-portable SQL and the governance hooks</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>singular tests: published loan counts, ledger drift limit, no look-ahead in credit features, alert volumes</td>
+</tr>
+<tr>
+<td><code>app/</code></td>
+<td>the console's API: roles and masking, case workflow, migrations, tests</td>
+</tr>
+<tr>
+<td><code>web/</code></td>
+<td>the console's web app, its unit and browser tests</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>data description, credit model validation, the console's design and runbook</td>
+</tr>
+</tbody>
+</table></div></article>
+</div></div></div>
+<script>(function () {
+  var links = [].slice.call(document.querySelectorAll('.wk-toc ol a')); if (!links.length || !('IntersectionObserver' in window)) return;
+  var by = {}; links.forEach(function (a) { by[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); var a = by[x.target.id]; if (a) a.classList.add('on'); } }); }, { rootMargin: '-90px 0px -70% 0px' });
+  Object.keys(by).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
+})();</script>
+<div class="wk-foot" role="contentinfo"><div class="wk-wrap">
+<nav class="wk-pn" aria-label="More projects"><a class="prev" href="/ab-testing-toolkit/"><small>Previous project</small><b>A/B testing toolkit</b></a><a class="mid" href="/work/"><small>Ashok Reddy Bhimavarapu</small><b>All work</b></a><a class="next" href="/medicare-cost-analysis/"><small>Next project</small><b>RxSentinel</b></a></nav>
+<div class="wk-sign"><span>Ashok Reddy Bhimavarapu, data analyst in New York</span><nav aria-label="Elsewhere"><a href="/">Profile</a><a href="https://github.com/AshokReddy010" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ashokreddy1" target="_blank" rel="noopener">LinkedIn</a><a href="/Ashok_Reddy_Bhimavarapu_Resume.pdf" target="_blank" rel="noopener">Resume</a></nav></div>
+</div></div>
+<!-- /wk:bottom --></body>
+</html>
