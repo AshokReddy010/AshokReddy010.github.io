@@ -1,0 +1,12 @@
+[
+ [
+  "CI",
+  "Every push and pull request: data      land the bank's files, dbt build with every test, the credit model check, the serving database, and the API's tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app  The live app on Render deploys only after all of these checks pass on main.",
+  "On every push"
+ ],
+ [
+  "Snowflake",
+  "Deploy and test on Snowflake. Keyless: the job asks GitHub for an OIDC token and Snowflake's workload identity federation accepts it for LEDGERWATCH_SVC, because the token's subject is this repository's \"snowflake\" environment. There is no Snowflake password, key or secret anywhere in GitHub.  Order: governance and feed objects, bulk load to 30 November 1998, the change feed for December, dbt build, policy checks as each role, then a parity check against a DuckDB build of the same project.",
+  "On every push"
+ ]
+]

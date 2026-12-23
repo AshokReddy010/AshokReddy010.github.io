@@ -22,13 +22,14 @@ PROFILE = {"github": "https://github.com/AshokReddy010", "linkedin": "https://ww
            "resume": "/Ashok_Reddy_Bhimavarapu_Resume.pdf"}
 
 GROUPS = [
+    ("Full applications", ["ledgerwatch", "medicare-cost-analysis", "olist-analytics-engineering"]),
     ("Data quality and reliability", ["data-validation-framework", "data-contract-guard", "pipeline-observability"]),
-    ("Analytics and research", ["fund-proxy-voting", "medicare-cost-analysis", "nyc-311-pulse", "olist-analytics-engineering"]),
+    ("Analytics and research", ["fund-proxy-voting", "nyc-311-pulse"]),
     ("Experimentation and AI evaluation", ["ab-testing-toolkit", "text-to-sql-eval"]),
 ]
-SHORT = {"fund-proxy-voting": "ESG fund votes", "medicare-cost-analysis": "Medicare costs", "text-to-sql-eval": "SQL Bench",
+SHORT = {"ledgerwatch": "LedgerWatch", "fund-proxy-voting": "ESG fund votes", "medicare-cost-analysis": "RxSentinel", "text-to-sql-eval": "SQL Bench",
          "pipeline-observability": "Feed Watch", "data-contract-guard": "Data Contract Guard", "nyc-311-pulse": "NYC 311 Pulse",
-         "data-validation-framework": "Data Validation", "olist-analytics-engineering": "Olist analytics",
+         "data-validation-framework": "Data Validation", "olist-analytics-engineering": "Olist Marketplace",
          "ab-testing-toolkit": "A/B testing toolkit"}
 # what the live part is, and how it stays current: (label, facts, refreshes by itself)
 LIVE = {
@@ -36,13 +37,14 @@ LIVE = {
     "pipeline-observability": ("Live status page", ["Six public feeds", "Checked every 3 hours"], True),
     "text-to-sql-eval": ("Live leaderboard", ["Scored by answers, not SQL text", "Re-run every day"], True),
     "data-validation-framework": ("Live console", ["dbt checks on public data", "Validated every day"], True),
-    "medicare-cost-analysis": ("Live dashboard", ["Source: CMS public files", "Refreshed every month"], True),
+    "ledgerwatch": ("Live app", ["FastAPI, React, PostgreSQL", "Deployed when CI passes"], False),
+    "medicare-cost-analysis": ("Live app", ["Source: CMS, Open Payments, OIG", "Deployed when CI passes"], False),
     "fund-proxy-voting": ("Vote explorer", ["Source: SEC Form N-PX", "Three reporting years"], False),
-    "olist-analytics-engineering": ("Dashboard", ["Built from dbt models", "Tested on every change"], False),
+    "olist-analytics-engineering": ("Dashboard", ["Built from the dbt marts", "Live app deployed on every merge"], False),
     "ab-testing-toolkit": ("Runs in your browser", ["The abkit Python package", "Nothing is sent anywhere"], False),
     "data-contract-guard": ("Runs in your browser", ["The real validator, in Python", "Nothing is sent anywhere"], False),
 }
-DUP = {"fund-proxy-voting", "medicare-cost-analysis", "data-contract-guard", "nyc-311-pulse"}   # the tool repeats the title
+DUP = {"fund-proxy-voting", "data-contract-guard", "nyc-311-pulse"}   # the tool repeats the title
 ARROW = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 EXT = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5h6.5V10M12.2 3.8 4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
 DOWN = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v9.5m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -350,7 +352,7 @@ def hub(projects):
 {img}
 </article>""")
         groups.append(f'<section class="wk-group" data-group="{e(g)}"><h2><span>{e(g)}</span><span>{len(slugs)}</span></h2>{"".join(items)}</section>')
-    filt = '<button type="button" aria-pressed="true" data-f="">All<span>9</span></button>' + "".join(
+    filt = f'<button type="button" aria-pressed="true" data-f="">All<span>{len(projects)}</span></button>' + "".join(
         f'<button type="button" aria-pressed="false" data-f="{e(g)}">{e(g)}<span>{len(s)}</span></button>' for g, s in GROUPS)
     return f"""<!doctype html>
 <html lang="en">
@@ -358,7 +360,7 @@ def hub(projects):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Work | Ashok Reddy Bhimavarapu</title>
-<meta name="description" content="Nine data projects by Ashok Reddy Bhimavarapu, each built end to end on real public data, with tested pipelines and a live page you can use.">
+<meta name="description" content="{len(projects)} data projects by Ashok Reddy Bhimavarapu, each built end to end on real public data, with tested pipelines and a live page you can use.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Work | Ashok Reddy Bhimavarapu"><meta property="og:image" content="https://ashokreddy010.github.io/social-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,7 +371,7 @@ def hub(projects):
 {bar()}
 <section class="wk-hub-head"><div class="wk-wrap">
 <div><h1>Work</h1>
-<div class="wk-hub-stats"><div><b>9</b><span>projects, built end to end</span></div><div><b>{live_n}</b><span>refresh themselves</span></div><div><b>{browser_n}</b><span>run in your browser</span></div></div></div>
+<div class="wk-hub-stats"><div><b>{len(projects)}</b><span>projects, built end to end</span></div><div><b>{live_n}</b><span>refresh themselves</span></div><div><b>{browser_n}</b><span>run in your browser</span></div></div></div>
 <p>Each project starts from real public data and ends in something you can use: a tested pipeline, a published finding, and a live page. Open any case for the problem, the approach, the architecture and what I found.</p>
 </div></section>
 <main class="wk-wrap">

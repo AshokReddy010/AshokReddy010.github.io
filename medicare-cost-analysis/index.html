@@ -3,358 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Same Diagnosis, Different Bill</title>
-<meta name="description" content="What US hospitals charge Medicare for the same inpatient stay, and what they are actually paid: CMS data for every hospital and diagnosis group, by year.">
+<title>RxSentinel Review Desk</title>
+<meta name="description" content="Medicare Part D prescriber risk: 1,108,526 prescribers scored against their peers, validated against later exclusions, served as a pseudonymous review desk.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
 <style>
-:root {
-  --bg: #f3f5f4; --panel: #ffffff; --ink: #14213d; --muted: #5c6577; --line: #d9dee3; --soft: #e9edef;
-  --paid: #23795c; --paid-soft: #dcefe7; --billed: #c8394f; --billed-soft: #f8e1e5; --hi: #e09f3e; --focus: #2b59c3;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1522; --panel: #161e2f; --ink: #e7ebf3; --muted: #9aa5b8; --line: #2a3448; --soft: #1e2739;
-    --paid: #4fc398; --paid-soft: #163428; --billed: #f0687c; --billed-soft: #3a1b22; --hi: #f0b65c; --focus: #86a8ff; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f1522; --panel: #161e2f; --ink: #e7ebf3; --muted: #9aa5b8; --line: #2a3448; --soft: #1e2739;
-  --paid: #4fc398; --paid-soft: #163428; --billed: #f0687c; --billed-soft: #3a1b22; --hi: #f0b65c; --focus: #86a8ff; color-scheme: dark;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 16px/1.6 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 16px 72px; }
-.wrap { max-width: 1060px; margin: 0 auto; }
-a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.num { font-variant-numeric: tabular-nums; }
-.paid { color: var(--paid); } .billed { color: var(--billed); }
-h1, h2 { font-family: "Schibsted Grotesk", Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
-
-header { padding-block: 56px 32px; display: grid; gap: 18px; }
-h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.02; margin: 0; max-width: 16ch; }
-.deck { font-family: "Schibsted Grotesk", Georgia, serif; font-size: clamp(1.2rem, 2.4vw, 1.55rem); line-height: 1.4; margin: 0; max-width: 40ch; }
-.deck b { font-weight: 700; }
-.byline { color: var(--muted); font-size: 14px; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); margin-top: 8px; }
-.kpis div { padding: 12px 16px 4px 0; display: grid; }
-.kpis b { font-size: 1.5rem; font-weight: 700; }
-.kpis span { color: var(--muted); font-size: 13.5px; }
-@media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-section { margin-top: 56px; }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 8px; line-height: 1.15; }
-.lead { margin: 0 0 20px; color: var(--muted); max-width: 68ch; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
-
-.controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-select, input[type="search"] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; max-width: 100%; }
-select { min-width: 0; width: min(100%, 640px); }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.seg button { font: inherit; font-size: 14px; border: 0; background: var(--panel); color: var(--muted); padding: 7px 12px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-
-.strip-note { font-family: "Schibsted Grotesk", Georgia, serif; font-size: 1.25rem; line-height: 1.4; margin: 0 0 12px; max-width: 54ch; }
-svg { display: block; width: 100%; height: auto; overflow: visible; }
-svg text { fill: var(--muted); font: 12px "Schibsted Grotesk", system-ui, sans-serif; }
-svg .axis line, svg .grid line { stroke: var(--line); }
-svg .lbl { fill: var(--ink); font-weight: 600; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
-.mini h3 { margin: 0 0 6px; font-size: 15px; }
-.mini p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
-
-.bars { display: grid; gap: 3px; }
-.bar-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 54px; align-items: center; gap: 8px; font-size: 13px; }
-.bar-row .track { position: relative; height: 14px; }
-.bar-row .track .mid { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--muted); opacity: .6; }
-.bar-row .track .b { position: absolute; top: 2px; height: 10px; border-radius: 2px; }
-.scroll { max-height: 520px; overflow: auto; padding-right: 4px; }
-
-.finder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
-@media (max-width: 820px) { .finder { grid-template-columns: minmax(0, 1fr); } }
-.results { list-style: none; margin: 10px 0 0; padding: 0; max-height: 420px; overflow: auto; border-top: 1px solid var(--line); }
-.results li button { all: unset; box-sizing: border-box; display: grid; width: 100%; padding: 9px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
-.results li button:hover, .results li button[aria-current="true"] { background: var(--soft); }
-.results li button:focus-visible { outline: 2px solid var(--focus); }
-.results b { font-weight: 600; font-size: 14.5px; } .results span { color: var(--muted); font-size: 13px; }
-.card h3 { font-family: "Schibsted Grotesk", Georgia, serif; font-size: 1.45rem; margin: 0; line-height: 1.2; }
-.card .where { color: var(--muted); margin: 2px 0 16px; }
-.gauge { margin: 14px 0; }
-.gauge .t { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
-.gauge .t b { font-weight: 700; }
-.gauge .track { position: relative; height: 10px; background: var(--soft); border-radius: 5px; }
-.gauge .track .avg { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
-.gauge .track .dot { position: absolute; top: -3px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%); border: 2px solid var(--panel); }
-.gauge small { color: var(--muted); font-size: 12.5px; }
-.method { columns: 2 280px; column-gap: 32px; color: var(--muted); font-size: 14.5px; }
-.method p { margin: 0 0 12px; break-inside: avoid; }
-footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 4px; }
-footer p { margin: 0; }
-.loading { color: var(--muted); padding: 20px 0; }
+body { margin: 0; padding: 0 16px 64px; }
+.app { padding-block: 28px 8px; }
+.app-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .app-grid { grid-template-columns: minmax(0, 1fr); } }
+.app-view { min-width: 0; background: var(--wk-paper); border: 1px solid var(--wk-line); border-radius: 12px; overflow: hidden; box-shadow: var(--wk-shadow); }
+.app-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--wk-line); background: var(--wk-sunk); }
+.app-tabs button { font: 500 14px/1 var(--wk-sans); color: var(--wk-ink2); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.app-tabs button[aria-selected="true"] { background: var(--wk-paper); border-color: var(--wk-line); color: var(--wk-ink); }
+.app-tabs button:focus-visible { outline: 2px solid var(--wk-accent); outline-offset: 1px; }
+.app-view figure { margin: 0; }
+.app-view img { display: block; width: 100%; height: auto; }
+.app-view figcaption { padding: 10px 14px; font: 400 14px/1.45 var(--wk-sans); color: var(--wk-muted); border-top: 1px solid var(--wk-hair); }
+.app-side { display: grid; gap: 16px; }
+.app-side .wk-btn { justify-content: center; }
+.app-note { margin: 0; font: 400 14px/1.5 var(--wk-sans); color: var(--wk-muted); }
+.app-side h2 { margin: 0; font: 600 15px/1.3 var(--wk-sans); color: var(--wk-ink); }
+.app-side ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font: 400 14px/1.5 var(--wk-sans); color: var(--wk-ink2); }
 </style>
 <link rel="stylesheet" href="/assets/work.css">
 </head>
-<body class="wk wk-medicare-cost-analysis wk-dup">
+<body class="wk wk-medicare-cost-analysis">
 <!-- wk:top -->
-<div class="wk-bar" role="banner"><div class="wk-wrap"><a class="wk-mark" href="/" aria-label="Ashok Reddy Bhimavarapu, profile"><i aria-hidden="true">AR</i><span>Ashok Reddy Bhimavarapu</span></a><nav class="wk-crumb" aria-label="Breadcrumb"><span class="sep">/</span><a href="/work/">Work</a><span class="sep">/</span><span aria-current="page">Medicare costs</span></nav><nav class="wk-nav" aria-label="Site"><a class="wk-hide-s" href="/work/">All work</a><a class="wk-hide-s" href="/">Profile</a><a class="wk-code" href="https://github.com/AshokReddy010/medicare-cost-analysis" target="_blank" rel="noopener">Code</a></nav></div></div>
+<div class="wk-bar" role="banner"><div class="wk-wrap"><a class="wk-mark" href="/" aria-label="Ashok Reddy Bhimavarapu, profile"><i aria-hidden="true">AR</i><span>Ashok Reddy Bhimavarapu</span></a><nav class="wk-crumb" aria-label="Breadcrumb"><span class="sep">/</span><a href="/work/">Work</a><span class="sep">/</span><span aria-current="page">RxSentinel</span></nav><nav class="wk-nav" aria-label="Site"><a class="wk-hide-s" href="/work/">All work</a><a class="wk-hide-s" href="/">Profile</a><a class="wk-code" href="https://github.com/AshokReddy010/medicare-cost-analysis" target="_blank" rel="noopener">Code</a></nav></div></div>
 <div class="wk-case" role="region" aria-labelledby="wk-title"><div class="wk-wrap">
 <div>
-<p class="wk-area"><span class="wk-pulse" aria-hidden="true"></span><b>Analytics and research</b></p>
-<h1 class="wk-title" id="wk-title">Same Diagnosis, Different Bill</h1>
-<p class="wk-dek">Every public release of CMS&#x27;s Medicare inpatient data, 2013 to 2024, modelled in dbt and DuckDB to compare what hospitals bill with what they are paid for the same diagnosis. In 2024 hospitals billed $5.03 for every $1 of payment, and for sepsis the 90th-percentile hospital bills 4.4 times what the 10th does while being paid only 1.8 times as much.</p>
-<div class="wk-actions"><a class="wk-btn primary" href="#live">Open the dashboard <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v9.5m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="wk-btn" href="https://github.com/AshokReddy010/medicare-cost-analysis" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Code on GitHub</a></div>
-<ul class="wk-tags" aria-label="Built with"><li>dbt</li><li>DuckDB</li><li>SQL</li><li>Python</li><li>pandas</li><li>GitHub Actions</li><li>Data modelling</li><li>Healthcare</li></ul>
+<p class="wk-area"><b>Full applications</b></p>
+<h1 class="wk-title" id="wk-title">RxSentinel: Medicare Part D Prescriber Risk</h1>
+<p class="wk-dek">Five years of CMS Part D prescribing, Open Payments and OIG exclusion data in a governed Databricks lakehouse. Every one of 1,108,526 prescribers is scored against their specialty and state peers, the score is checked against who was later excluded from Medicare, and the result is served as a pseudonymous review desk.</p>
+<div class="wk-actions"><a class="wk-btn primary" href="#live">Open the review desk <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v9.5m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="wk-btn" href="https://github.com/AshokReddy010/medicare-cost-analysis" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Code on GitHub</a></div>
+<ul class="wk-tags" aria-label="Built with"><li>Databricks</li><li>PySpark</li><li>Delta Lake</li><li>Unity Catalog</li><li>dbt</li><li>DuckDB</li><li>FastAPI</li><li>React</li><li>Power BI</li><li>Tableau</li><li>Healthcare</li></ul>
 </div>
-<div class="wk-spec" role="complementary" aria-label="Key facts"><p class="wk-spec-h">Key facts</p><dl><div><dt>Source</dt><dd>CMS inpatient, by provider and service</dd></div><div><dt>Years</dt><dd>2013–2024</dd></div><div><dt>Rows</dt><dd>2.13 million</dd></div><div><dt>Hospitals</dt><dd>2,906 in 2024</dd></div><div><dt>dbt</dt><dd>11 models, 27 tests</dd></div><div><dt>Method</dt><dd>case-mix-adjusted indices</dd></div><div><dt>Refresh</dt><dd>monthly, GitHub Actions</dd></div></dl></div>
+<div class="wk-spec" role="complementary" aria-label="Key facts"><p class="wk-spec-h">Key facts</p><dl><div><dt>Prescribers</dt><dd>1,108,526 scored in 2024</dd></div><div><dt>Flagged</dt><dd>8,382 (0.8%)</dd></div><div><dt>Sources</dt><dd>21 source-years, 2020–2024</dd></div><div><dt>Back-test</dt><dd>15.1× base rate in top 1,000</dd></div><div><dt>Risk scores</dt><dd>3,600 match CMS software</dd></div><div><dt>Power BI</dt><dd>36 DAX measures, RLS</dd></div><div><dt>Platform</dt><dd>Databricks, Unity Catalog</dd></div></dl></div>
 </div></div>
-<div class="wk-strip" id="live"><div class="wk-wrap"><b><span class="wk-pulse" aria-hidden="true"></span>Live dashboard</b><span class="wk-meta">Source: CMS public files</span><span class="wk-meta">Refreshed every month</span><nav class="wk-jump" aria-label="On this page"><a href="#wk-notes">Case notes</a><a href="#wk-doc">Full write-up</a></nav></div></div>
-<!-- /wk:top --><div class="wrap">
-  <header>
-    <h1>Same diagnosis, different bill</h1>
-    <p class="deck" id="deck">Loading CMS data for every US hospital…</p>
-    <div class="byline" id="byline"></div>
-    <div class="kpis" id="kpis"></div>
-  </header>
-
-  <main>
-    <section aria-labelledby="drg-h">
-      <h2 id="drg-h">One diagnosis, every hospital</h2>
-      <p class="lead">Each dot is one hospital's average for this diagnosis-related group (DRG). The top row is what the hospital billed Medicare (its list price); the bottom row is what it was actually paid, by Medicare plus the patient's share. The scale is logarithmic so both fit.</p>
-      <div class="panel">
-        <div class="controls">
-          <label for="drg" class="sr">Diagnosis group</label>
-          <select id="drg" aria-label="Diagnosis group"></select>
-        </div>
-        <p class="strip-note" id="strip-note"></p>
-        <div id="strip"></div>
-        <div class="legend"><span><i style="background:var(--billed)"></i>Billed (covered charges)</span><span><i style="background:var(--paid)"></i>Paid (total payment)</span><span>Ticks: 10th, 50th and 90th percentile hospital</span></div>
-      </div>
-      <div class="panel" style="margin-top:16px">
-        <div class="mini"><h3 id="trend-h">Over the years</h3><p>Average billed and paid per discharge for this DRG, all hospitals.</p></div>
-        <div id="drg-trend"></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="st-h">
-      <h2 id="st-h">Where care costs more</h2>
-      <p class="lead">States compared after adjusting for case mix: each hospital's dollars are divided by what the national average would have been for exactly the same diagnoses and volumes. 1.00 is the national average.</p>
-      <div class="panel">
-        <div class="controls">
-          <div class="seg" role="group" aria-label="Measure">
-            <button data-m="payment" aria-pressed="true">Paid</button><button data-m="charge" aria-pressed="false">Billed</button><button data-m="ratio" aria-pressed="false">Billed ÷ paid</button>
-          </div>
-        </div>
-        <div class="scroll"><div class="bars" id="states"></div></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="tr-h">
-      <div class="two">
-        <div>
-          <h2 id="tr-h">A decade of inpatient stays</h2>
-          <p class="lead">Medicare fee-for-service inpatient discharges and the average payment per discharge, nationally.</p>
-          <div class="panel" id="national"></div>
-        </div>
-        <div>
-          <h2 id="ar-h">City and country</h2>
-          <p class="lead">Case-mix-adjusted payment and billing by the hospital's location (USDA rural-urban codes), latest year.</p>
-          <div class="panel" id="areas"></div>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="h-h">
-      <h2 id="h-h">Look up a hospital</h2>
-      <p class="lead">Every hospital's latest year, adjusted for its case mix. Hospitals with fewer than 100 qualifying discharges are listed but their indices are noisy.</p>
-      <div class="finder">
-        <div class="panel">
-          <input type="search" id="q" placeholder="Hospital name, city or state" aria-label="Search hospitals" style="width:100%">
-          <ul class="results" id="results" aria-label="Matching hospitals"></ul>
-        </div>
-        <div class="panel card" id="card" aria-live="polite"><p class="loading">Pick a hospital.</p></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="m-h">
-      <h2 id="m-h">How this was made</h2>
-      <div class="method">
-        <p><b>Data.</b> CMS "Medicare Inpatient Hospitals – by Provider and Service": for each hospital and DRG, the number of Medicare fee-for-service discharges and the average covered charges, total payment and Medicare payment. CMS suppresses cells with fewer than 11 discharges, so very small volumes are absent.</p>
-        <p><b>Billed vs paid.</b> Covered charges are the hospital's list prices. Medicare does not pay them: it pays a fixed amount per DRG, adjusted for local wages, teaching and low-income patient share, and outliers. The gap between the two is a measure of chargemaster markup, not of what anyone owes.</p>
-        <p><b>Case-mix adjustment.</b> For each year and DRG, the national average per discharge is the yardstick. A hospital's index is its actual dollars divided by the yardstick dollars for its own DRGs and volumes, so hospitals and states are compared like for like.</p>
-        <p><b>Pipeline.</b> A GitHub Actions workflow downloads every release, normalises column names that changed between years, builds dbt models in DuckDB with tests (keys, ranges, reconciliation of every discharge and dollar), and publishes these files. Nothing on this page is typed by hand.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p id="gen"></p>
-    <p><a href="https://github.com/AshokReddy010/medicare-cost-analysis">Code, dbt models and tests on GitHub</a> · Data: Centers for Medicare &amp; Medicaid Services (public domain). Not medical or financial advice.</p>
-  </footer>
+<div class="wk-strip" id="live"><div class="wk-wrap"><b>Live app</b><span class="wk-meta">Source: CMS, Open Payments, OIG</span><span class="wk-meta">Deployed when CI passes</span><nav class="wk-jump" aria-label="On this page"><a href="#wk-notes">Case notes</a><a href="#wk-doc">Full write-up</a></nav></div></div>
+<!-- /wk:top --><main class="app"><div class="wk-wrap app-grid">
+<div class="app-view">
+<div class="app-tabs" role="tablist" aria-label="Screens of the app"><button type="button" role="tab" id="t0" aria-controls="p0" aria-selected="true" tabindex="0">Review desk</button><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Dossier</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Payments study</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Power BI</button></div>
+<figure role="tabpanel" id="p0" aria-labelledby="t0"><img src="/rx-desk.jpg" alt="Flagged prescribers for 2024, with reasons and position against peers" width="1440" ><figcaption>Flagged prescribers for 2024, with reasons and position against peers</figcaption></figure><figure role="tabpanel" id="p1" aria-labelledby="t1" hidden><img src="/rx-dossier.jpg" alt="One prescriber against specialty and state peers" width="1440" loading="lazy" ><figcaption>One prescriber against specialty and state peers</figcaption></figure><figure role="tabpanel" id="p2" aria-labelledby="t2" hidden><img src="/rx-study.jpg" alt="Difference-in-differences event study of industry payments" width="1440" loading="lazy" ><figcaption>Difference-in-differences event study of industry payments</figcaption></figure><figure role="tabpanel" id="p3" aria-labelledby="t3" hidden><img src="/rx-powerbi.jpg" alt="The Power BI overview page on the same data" width="1440" loading="lazy" ><figcaption>The Power BI overview page on the same data</figcaption></figure>
 </div>
-
+<aside class="app-side" aria-label="Use the live app">
+<a class="wk-btn primary" href="https://rxsentinel-4q2x.onrender.com" target="_blank" rel="noopener">Open the live app</a>
+<p class="app-note">It runs on a free hosting tier, so the first visit after a quiet spell takes about a minute while the server starts.</p>
+<h2>Things to try</h2>
+<ol><li>Filter the 2024 queue by state and specialty, and sort by risk score.</li><li>Open a prescriber&#x27;s dossier to see each reason for the flag against their peers.</li><li>Read the payments study: why the rise after industry payments is reported as association only.</li></ol>
+</aside>
+</div></main>
 <script>
-const BASE = new URLSearchParams(location.search).get("base") || "https://raw.githubusercontent.com/AshokReddy010/medicare-cost-analysis/main/site/data/";
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const money = (x) => x == null ? "–" : x >= 1e9 ? `$${(x / 1e9).toFixed(1)}B` : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : `$${Math.round(x).toLocaleString()}`;
-const big = (x) => x >= 1e6 ? `${(x / 1e6).toFixed(2)}M` : x.toLocaleString();
-const title = (s) => s.toLowerCase().replace(/\b(\w)/g, (m) => m.toUpperCase()).replace(/\b(Or|And|With|Without|Of|In|The|Mcc|Cc|Mv)\b/g, (w) => ({ Mcc: "MCC", Cc: "CC", Mv: "MV" }[w] || w.toLowerCase()));
-let D = {};
-
-function quant(sorted, q) { if (!sorted.length) return null; const p = (sorted.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return sorted[lo] + (sorted[hi] - sorted[lo]) * (p - lo); }
-
-function strip(code) {
-  const pts = D.drg_hospitals[code] || [];
-  const drg = D.drgs.find((d) => d.code === code);
-  const W = 960, H = 210, L = 70, R = 20, rowY = { billed: 62, paid: 152 };
-  const pays = pts.map((p) => p[3]).sort((a, b) => a - b), chg = pts.map((p) => p[4]).sort((a, b) => a - b);
-  const lo = Math.max(500, Math.min(pays[0], chg[0]) * 0.85), hi = Math.max(pays[pays.length - 1], chg[chg.length - 1]) * 1.1;
-  const x = (v) => L + (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (W - L - R);
-  const ticks = [];
-  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo && v <= hi) ticks.push(v); }
-  let jitter = 0;
-  const dots = (row, idx, color) => pts.map((p) => { jitter = (jitter * 9301 + 49297) % 233280; const dy = (jitter / 233280 - 0.5) * 46;
-    return `<circle cx="${x(p[idx]).toFixed(1)}" cy="${(rowY[row] + dy).toFixed(1)}" r="2.6" fill="${color}" fill-opacity=".38"><title>${esc(p[1])} · ${money(p[idx])} · ${p[2]} discharges</title></circle>`; }).join("");
-  const marks = (row, arr, color) => [0.1, 0.5, 0.9].map((q) => { const v = quant(arr, q); return `<line x1="${x(v)}" x2="${x(v)}" y1="${rowY[row] - 32}" y2="${rowY[row] + 32}" stroke="${color}" stroke-width="${q === 0.5 ? 3 : 1.6}"/>
-    <text x="${x(v)}" y="${(row === "billed") !== (q === 0.5) ? rowY[row] - 38 : rowY[row] + 46}" text-anchor="middle" class="lbl">${money(v)}</text>`; }).join("");
-  $("#strip").innerHTML = `<svg viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="Hospital averages for ${esc(drg?.desc || code)}: billed median ${money(quant(chg, .5))}, paid median ${money(quant(pays, .5))}">
-    <g class="grid">${ticks.map((t) => `<line x1="${x(t)}" x2="${x(t)}" y1="18" y2="${H}"/>`).join("")}</g>
-    <g>${ticks.map((t) => `<text x="${x(t)}" y="${H + 16}" text-anchor="middle">${money(t)}</text>`).join("")}</g>
-    <text x="0" y="${rowY.billed + 4}" class="lbl" style="fill:var(--billed)">Billed</text><text x="0" y="${rowY.paid + 4}" class="lbl" style="fill:var(--paid)">Paid</text>
-    ${dots("billed", 4, "var(--billed)")}${dots("paid", 3, "var(--paid)")}${marks("billed", chg, "var(--billed)")}${marks("paid", pays, "var(--paid)")}</svg>`;
-  const pr = quant(pays, .9) / quant(pays, .1), cr = quant(chg, .9) / quant(chg, .1);
-  $("#strip-note").innerHTML = `For <b>${esc(title(drg?.desc || code))}</b> at ${pts.length.toLocaleString()} hospitals, the 90th-percentile hospital bills <b class="billed">${cr.toFixed(1)}×</b> what the 10th-percentile one does, but is paid only <b class="paid">${pr.toFixed(1)}×</b> as much.`;
-  drgTrend(drg);
-}
-
-function lineChart(el, series, years, fmt, label, W = 960, H = 230) {
-  const L = 64, R = 24, T = 16, B = 30;
-  const all = series.flatMap((s) => s.values.filter((v) => v != null));
-  const hi = Math.max(...all) * 1.08, lo = 0;
-  const x = (i) => L + (years.length > 1 ? i / (years.length - 1) : 0.5) * (W - L - R);
-  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const ticks = Array.from({ length: 5 }, (_, i) => lo + (hi - lo) * i / 4);
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
-    <g class="grid">${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>
-    ${ticks.map((t) => `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join("")}
-    ${years.map((yr, i) => (W > 700 || years.length <= 7 || i % 2 === 0) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${yr}</text>` : "").join("")}
-    ${series.map((s) => { const d = s.values.map((v, i) => v == null ? "" : `${i && s.values[i - 1] != null ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-      const last = s.values.length - 1;
-      return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5"/>${s.values.map((v, i) => v == null ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.color}"><title>${years[i]}: ${fmt(v)}</title></circle>`).join("")}
-        <text x="${x(last)}" y="${y(s.values[last]) - 10}" text-anchor="end" class="lbl" style="fill:${s.color}">${esc(s.name)} ${fmt(s.values[last])}</text>`; }).join("")}</svg>`;
-}
-
-function drgTrend(drg) {
-  if (!drg) return;
-  const years = D.meta.years;
-  const byYear = Object.fromEntries(drg.years.map((r) => [r[0], r]));
-  lineChart($("#drg-trend"), [
-    { name: "Billed", color: "var(--billed)", values: years.map((y) => byYear[y]?.[4] ?? null) },
-    { name: "Paid", color: "var(--paid)", values: years.map((y) => byYear[y]?.[3] ?? null) },
-  ], years, money, "Average billed and paid per discharge by year");
-}
-
-let measure = "payment";
-function states() {
-  const y = D.meta.latest_year, idx = { payment: 2, charge: 3, ratio: 4 }[measure];
-  const rows = Object.entries(D.states).map(([s, arr]) => [s, arr.find((r) => r[0] === y)]).filter(([, r]) => r && r[1] >= 500)
-    .map(([s, r]) => [s, r[idx], r[1]]).sort((a, b) => b[1] - a[1]);
-  const isRatio = measure === "ratio";
-  const nat = isRatio ? D.national.at(-1).charge_ratio : 1;
-  const max = Math.max(...rows.map((r) => r[1])), min = isRatio ? 0 : Math.min(...rows.map((r) => r[1]), 0.6);
-  const pos = (v) => (v - min) / (max - min) * 100;
-  const color = measure === "payment" ? "var(--paid)" : "var(--billed)";
-  $("#states").innerHTML = rows.map(([s, v, d]) => {
-    const a = pos(Math.min(v, nat)), b = pos(Math.max(v, nat));
-    return `<div class="bar-row" title="${s}: ${v.toFixed(2)} (${d.toLocaleString()} discharges)"><span>${s}</span>
-      <div class="track"><span class="b" style="left:${isRatio ? 0 : a}%;width:${isRatio ? pos(v) : Math.max(b - a, 0.4)}%;background:${color};opacity:${isRatio || v >= nat ? .85 : .45}"></span><span class="mid" style="left:${pos(nat)}%"></span></div>
-      <span class="num">${isRatio ? v.toFixed(1) + "×" : v.toFixed(2)}</span></div>`; }).join("");
-}
-
-function national() {
-  const n = D.national, years = n.map((r) => r.year);
-  const el = $("#national");
-  el.innerHTML = `<div class="mini"><h3>Discharges</h3></div><div id="n1"></div><div class="mini" style="margin-top:12px"><h3>Paid per discharge</h3></div><div id="n2"></div>`;
-  lineChart($("#n1"), [{ name: "", color: "var(--ink)", values: n.map((r) => r.discharges) }], years, (v) => big(Math.round(v)), "Discharges by year", 520, 220);
-  lineChart($("#n2"), [{ name: "", color: "var(--paid)", values: n.map((r) => r.per_discharge) }], years, money, "Payment per discharge by year", 520, 220);
-}
-
-function areas() {
-  const y = D.meta.latest_year;
-  const rows = D.areas.filter((a) => a.year === y && a.area !== "Unknown");
-  const order = ["Metropolitan", "Micropolitan", "Small town and rural"];
-  rows.sort((a, b) => order.indexOf(a.area) - order.indexOf(b.area));
-  $("#areas").innerHTML = rows.map((a) => `<div class="gauge"><div class="t"><span>${esc(a.area)} <small>· ${a.hospitals.toLocaleString()} hospitals</small></span></div>
-    ${gauge("Paid", a.payment_index, "var(--paid)")}${gauge("Billed", a.charge_index, "var(--billed)")}</div>`).join("") +
-    `<p class="lead" style="margin:8px 0 0;font-size:13.5px">Index 1.00 = national average for the same diagnoses.</p>`;
-}
-
-function gauge(label, v, color) {
-  const p = Math.max(2, Math.min(98, 50 + (v - 1) * 60));
-  return `<div style="display:grid;grid-template-columns:52px 1fr 48px;gap:8px;align-items:center;margin:8px 0;font-size:13.5px"><span>${label}</span>
-    <div class="gauge" style="margin:0"><div class="track"><span class="avg"></span><span class="dot" style="left:${p}%;background:${color}"></span></div></div><b class="num">${v.toFixed(2)}</b></div>`;
-}
-
-let H = [], cur = null;
-function search() {
-  const q = $("#q").value.trim().toLowerCase();
-  const list = (q ? H.filter((h) => `${h[1]} ${h[2]} ${h[3]}`.toLowerCase().includes(q)) : H).slice(0, 60);
-  $("#results").innerHTML = list.map((h) => `<li><button data-ccn="${h[0]}" aria-current="${h[0] === cur}"><b>${esc(title(h[1]))}</b><span>${esc(title(h[2] || ""))}, ${esc(h[3])} · ${h[5].toLocaleString()} discharges</span></button></li>`).join("")
-    || `<li style="padding:12px 4px;color:var(--muted)">No hospital matches “${esc(q)}”.</li>`;
-  $("#results").querySelectorAll("button").forEach((b) => b.onclick = () => { cur = b.dataset.ccn; card(); search(); });
-}
-
-function card() {
-  const h = H.find((x) => x[0] === cur);
-  if (!h) return;
-  const [ccn, name, city, state, area, dis, drgs, pi, ci, ratio] = h;
-  const nat = D.national.at(-1).charge_ratio;
-  $("#card").innerHTML = `<h3>${esc(title(name))}</h3><p class="where">${esc(title(city || ""))}, ${esc(state)} · ${esc(area)} · CMS number ${esc(ccn)}</p>
-    <p style="margin:0 0 6px">${dis.toLocaleString()} Medicare discharges across ${drgs} diagnosis groups in ${D.meta.latest_year}.</p>
-    ${gauge("Paid", pi, "var(--paid)")}${gauge("Billed", ci, "var(--billed)")}
-    <p style="margin:14px 0 0">For every dollar it is paid, this hospital bills <b class="billed">$${ratio.toFixed(2)}</b> (national: $${nat.toFixed(2)}).
-    ${dis < 100 ? `<br><small style="color:var(--muted)">Low volume: treat these indices as rough.</small>` : ""}</p>`;
-}
-
-async function get(name) { const r = await fetch(BASE + name, { cache: "no-store" }); if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`); return r.json(); }
-
-(async function () {
-  try {
-    const names = ["meta", "national", "states", "areas", "drgs", "drg_hospitals", "hospitals", "findings"];
-    const docs = await Promise.all(names.map((n) => get(n + ".json")));
-    names.forEach((n, i) => (D[n] = docs[i]));
-  } catch (e) {
-    $("#deck").textContent = `The data has not been published yet (${e.message}).`;
-    return;
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('.app-tabs [role=tab]'));
+  function show(t) {
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
   }
-  const last = D.national.at(-1), f = D.findings;
-  $("#deck").innerHTML = `In ${last.year}, US hospitals billed Medicare <b class="billed">$${last.charge_ratio.toFixed(2)}</b> for every <b class="paid">$1</b> they were paid for an inpatient stay, and the gap varies enormously from one hospital to the next.`;
-  $("#byline").textContent = `CMS inpatient data, ${D.meta.years[0]}–${last.year} · ${last.hospitals.toLocaleString()} hospitals · ${last.drgs.toLocaleString()} diagnosis groups`;
-  $("#kpis").innerHTML = [[big(last.discharges), `discharges in ${last.year}`], [money(last.payment), "paid by Medicare and patients"],
-    [money(last.per_discharge), "paid per discharge"], [`${f.median_hospital_charge_ratio.toFixed(1)}×`, "billed ÷ paid at the median hospital"]]
-    .map(([b, s]) => `<div><b class="num">${b}</b><span>${s}</span></div>`).join("");
-  $("#drg").innerHTML = D.meta.top_drgs.map((c) => { const d = D.drgs.find((x) => x.code === c); return `<option value="${c}">${c} · ${esc(title(d?.desc || ""))}</option>`; }).join("");
-  $("#drg").onchange = () => strip($("#drg").value);
-  strip(D.meta.top_drgs[0]);
-  document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { measure = b.dataset.m; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); states(); });
-  states(); national(); areas();
-  H = D.hospitals.rows; cur = H[0]?.[0]; $("#q").oninput = search; search(); card();
-  $("#gen").textContent = `Built ${new Date(D.meta.generated_at).toISOString().slice(0, 10)} from ${D.meta.source}.`;
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t); });
+    t.addEventListener('keydown', function (ev) {
+      var k = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+      if (k) { var n = tabs[(i + k + tabs.length) % tabs.length]; show(n); n.focus(); ev.preventDefault(); }
+    });
+  });
 })();
 </script>
 <!-- wk:bottom -->
 <div class="wk-notes" id="wk-notes" role="region" aria-labelledby="wk-notes-h"><div class="wk-wrap">
-<div class="wk-notes-head"><h2 id="wk-notes-h">Case notes</h2><p>List prices for the same hospital stay vary wildly, but payment is set by Medicare&#x27;s formula. Comparing hospitals fairly means removing the effect of what each one treats.</p></div>
-<div class="wk-grid"><div class="wk-note"><h3>Approach</h3><ul><li><b>Ingest:</b> file URLs come from the data.gov catalog, so new years load automatically; renamed columns are mapped by alias and an unknown layout fails the job.</li><li><b>Model:</b> staging, a national DRG-year yardstick, and marts for hospitals, states, area types and DRG price spreads.</li><li><b>Adjust:</b> each hospital&#x27;s dollars divided by the yardstick for its own diagnoses and volumes, so 1.00 is the national average.</li><li><b>Test:</b> keys, ranges, relationships, and a reconciliation test that every discharge and dollar reaches every mart.</li></ul></div><div class="wk-note wide"><h3>Architecture</h3><div class="wk-flow"><div class="stage"><div class="box"><b>data.gov + CMS</b><span>12 yearly CSV releases</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Python ingest</b><span>alias mapping, one Parquet file per year</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>dbt + DuckDB</b><span>staging, yardstick, marts, tests</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Dashboard</b><span>JSON export and a findings section written from the data</span></div></div></div></div></div>
+<div class="wk-notes-head"><h2 id="wk-notes-h">Case notes</h2><p>Which of Medicare&#x27;s 1.1 million Part D prescribers stand far outside their own peers, on what, and does money from drug makers change what doctors prescribe?</p></div>
+<div class="wk-grid"><div class="wk-note"><h3>Approach</h3><ul><li><b>Land:</b> 21 source-years discovered from the publishers&#x27; catalogs, header-checked and converted to Parquet with lineage columns.</li><li><b>Lakehouse:</b> bronze exactly once per file, silver with typing rules and quarantine, gold with peer benchmarks, robust z-scores and an isolation forest; Unity Catalog masks, row filter and grants as code.</li><li><b>Validate:</b> scores from 2020 checked against who the HHS Inspector General excluded later.</li><li><b>Study:</b> Callaway–Sant&#x27;Anna event studies of the most-promoted brands with matched controls.</li></ul></div><div class="wk-note wide"><h3>Architecture</h3><div class="wk-flow"><div class="stage"><div class="box"><b>CMS, Open Payments, OIG</b><span>discovered and contract-checked</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Databricks</b><span>bronze, silver, gold in Delta Lake</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>De-identified export</b><span>salted pseudonyms, small cells suppressed</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Review desk</b><span>dbt on DuckDB, FastAPI, React</span></div><div class="box"><b>Power BI and Tableau</b><span>36 DAX measures, public dashboard</span></div></div></div></div><div class="wk-note"><h3>What I found</h3><ul><li><b>Outliers:</b> 8,382 of 1,108,526 prescribers stand far outside their peers in 2024; they account for $5.1 billion of drug cost, 1.8% of the spending scored.</li><li><b>Validation:</b> among the 1,000 highest scores on 2020 data, 15 prescribers were later excluded, 15.1 times the base rate. Most exclusions have nothing to do with prescribing, so this is triage, not detection.</li><li><b>Payments:</b> for 7 of the 8 most-promoted brands, paid doctors were already prescribing more before the first payment, so the rise after payment is reported as association, not cause.</li></ul></div></div>
 </div></div>
-<div class="wk-gallery" role="region" aria-labelledby="wk-gal-h"><div class="wk-wrap"><div class="wk-sec-head"><h2 id="wk-gal-h">In pictures</h2><p>Screens from the live page and the analysis. Select one to see it full size.</p></div><div class="wk-figs n2"><figure><a href="/med-strip.jpg" target="_blank" rel="noopener"><img src="/med-strip.jpg" alt="Every hospital, billed vs paid" loading="lazy"></a><figcaption>Every hospital, billed vs paid</figcaption></figure><figure><a href="/med-states.jpg" target="_blank" rel="noopener"><img src="/med-states.jpg" alt="States after case-mix adjustment" loading="lazy"></a><figcaption>States after case-mix adjustment</figcaption></figure></div></div></div>
+<div class="wk-gallery" role="region" aria-labelledby="wk-gal-h"><div class="wk-wrap"><div class="wk-sec-head"><h2 id="wk-gal-h">In pictures</h2><p>Screens from the live page and the analysis. Select one to see it full size.</p></div><div class="wk-figs n3"><figure><a href="/rx-desk.jpg" target="_blank" rel="noopener"><img src="/rx-desk.jpg" alt="The 2024 review queue" loading="lazy"></a><figcaption>The 2024 review queue</figcaption></figure><figure><a href="/rx-dossier.jpg" target="_blank" rel="noopener"><img src="/rx-dossier.jpg" alt="A prescriber against peers" loading="lazy"></a><figcaption>A prescriber against peers</figcaption></figure><figure><a href="/rx-study.jpg" target="_blank" rel="noopener"><img src="/rx-study.jpg" alt="The industry payments study" loading="lazy"></a><figcaption>The industry payments study</figcaption></figure><figure><a href="/rx-powerbi.jpg" target="_blank" rel="noopener"><img src="/rx-powerbi.jpg" alt="Power BI overview" loading="lazy"></a><figcaption>Power BI overview</figcaption></figure></div></div></div>
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
@@ -710,7 +432,7 @@ python -m http.server -d site                     # open http://localhost:8000/?
   Object.keys(by).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
 })();</script>
 <div class="wk-foot" role="contentinfo"><div class="wk-wrap">
-<nav class="wk-pn" aria-label="More projects"><a class="prev" href="/fund-proxy-voting/"><small>Previous project</small><b>ESG fund votes</b></a><a class="mid" href="/work/"><small>Ashok Reddy Bhimavarapu</small><b>All work</b></a><a class="next" href="/text-to-sql-eval/"><small>Next project</small><b>SQL Bench</b></a></nav>
+<nav class="wk-pn" aria-label="More projects"><a class="prev" href="/ledgerwatch/"><small>Previous project</small><b>LedgerWatch</b></a><a class="mid" href="/work/"><small>Ashok Reddy Bhimavarapu</small><b>All work</b></a><a class="next" href="/olist-analytics-engineering/"><small>Next project</small><b>Olist Marketplace</b></a></nav>
 <div class="wk-sign"><span>Ashok Reddy Bhimavarapu, data analyst in New York</span><nav aria-label="Elsewhere"><a href="/">Profile</a><a href="https://github.com/AshokReddy010" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ashokreddy1" target="_blank" rel="noopener">LinkedIn</a><a href="/Ashok_Reddy_Bhimavarapu_Resume.pdf" target="_blank" rel="noopener">Resume</a></nav></div>
 </div></div>
 <!-- /wk:bottom --></body>

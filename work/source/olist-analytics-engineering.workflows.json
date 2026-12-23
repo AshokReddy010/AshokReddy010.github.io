@@ -1,7 +1,17 @@
 [
  [
+  "Business review",
+  "Rebuilds the monthly business review (Excel workbook and PowerPoint deck) from a freshly built and tested warehouse, checks that the workbook recalculates for another month in LibreOffice, and publishes both files to the \"business-review\" release. Runs when the models or the report change, and on demand for any month.",
+  "On every push"
+ ],
+ [
   "CI",
   "Runs every test on every push and pull request.",
+  "On every push"
+ ],
+ [
+  "Delivery study",
+  "Reruns the R study (analysis/delivery_reviews) on a freshly built warehouse and checks its figures against the committed results.json, so a change to the models that moves the findings fails here instead of leaving the write-up stale. The rendered study is uploaded as an artifact.",
   "On every push"
  ],
  [
