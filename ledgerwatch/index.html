@@ -80,8 +80,8 @@ body { margin: 0; padding: 0 16px 64px; }
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
-<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-the-console">The console</a></li><li><a href="#wk-what-it-found">What it found</a></li><li><a href="#wk-how-it-s-built">How it's built</a></li><li><a href="#wk-governance-in-the-warehouse">Governance in the warehouse</a></li><li><a href="#wk-run-it">Run it</a></li><li><a href="#wk-repository">Repository</a></li></ol>
-<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Every push and pull request: data      land the bank&#x27;s files, dbt build with every test, the credit model check, the serving database, and the API&#x27;s tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app  The live app on Render deploys only after all of these checks pass on main.</span></li><li><b>Snowflake</b><span class="when">On every push</span><span>Deploy and test on Snowflake. Keyless: the job asks GitHub for an OIDC token and Snowflake&#x27;s workload identity federation accepts it for LEDGERWATCH_SVC, because the token&#x27;s subject is this repository&#x27;s &quot;snowflake&quot; environment. There is no Snowflake password, key or secret anywhere in GitHub.  Order: governance and feed objects, bulk load to 30 November 1998, the change feed for December, dbt build, policy checks as each role, then a parity check against a DuckDB build of the same project.</span></li></ul></div>
+<nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-it-found">What it found</a></li><li><a href="#wk-the-console">The console</a></li><li><a href="#wk-findings-in-detail">Findings in detail</a></li><li><a href="#wk-how-it-s-built">How it's built</a></li><li><a href="#wk-governance-in-the-warehouse">Governance in the warehouse</a></li><li><a href="#wk-run-it">Run it</a></li><li><a href="#wk-repository">Repository</a></li></ol>
+<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Every push and pull request: data      land the bank&#x27;s files, dbt build with every test, the credit model check, the serving database, and the API&#x27;s tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app release-swap  on pull requests: prove the asset swap the publish step uses, on a throwaway draft release  The live app on Render deploys only after all of these checks pass on main.</span></li><li><b>Security</b><span class="when">Weekly</span><span>Dependency and code scanning, on every pull request, on main and every Monday: dependencies  pip-audit on the API&#x27;s runtime packages and npm audit on the web app&#x27;s production packages; any known vulnerability fails the check codeql        GitHub&#x27;s static analysis for Python and TypeScript (results in the Security tab)</span></li><li><b>Snowflake</b><span class="when">On every push</span><span>Deploy and test on Snowflake. Keyless: the job asks GitHub for an OIDC token and Snowflake&#x27;s workload identity federation accepts it for LEDGERWATCH_SVC, because the token&#x27;s subject is this repository&#x27;s &quot;snowflake&quot; environment. There is no Snowflake password, key or secret anywhere in GitHub.  Order: governance and feed objects, bulk load to 30 November 1998, the change feed for December, dbt build, policy checks as each role, then a parity check against a DuckDB build of the same project.</span></li></ul></div>
 <a class="wk-btn" href="https://github.com/AshokReddy010/ledgerwatch" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
 <article class="wk-prose"><p>Ledger reconciliation, transaction monitoring and credit risk for a real retail bank: a <strong>Snowflake</strong> and <strong>dbt</strong>
 data platform with masking and row-level security enforced in the warehouse, and an <strong>operations console</strong>
@@ -91,6 +91,19 @@ December 1998, with the balance after every posting, 6,471 standing orders, 892 
 turned out. It is the PKDD'99 "Berka" dataset, used here in its original files
 (<a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/berka_data_description.pdf">description</a>) rather than a cleaned copy, because the original's rounding is
 exactly what a reconciliation has to find.</p>
+<h3 id="wk-what-it-found">What it found</h3>
+<ul>
+<li><strong>The ledger reconciles to the crown on 217,691 account-days.</strong> No gap anywhere exceeds 2.80 CZK, and 44,310 of the
+  46,522 days the gap moved were interest days: the bank rounded each interest posting to 0.1 CZK but kept the
+  balance unrounded.</li>
+<li><strong>Monitoring at a volume analysts can work.</strong> Four scenarios raise 319 alerts, with thresholds tuned on a grid
+  rather than guessed: raising the pass-through minimum from 30,000 to 50,000 CZK cut that scenario from 5,040
+  alerts to 156. Cash deposits in this bank stop at 49,999 CZK, so the structuring rule looks just under that line.</li>
+<li><strong>The credit scorecard ranks well and treats groups alike.</strong> AUC 0.88 in repeated cross-validation and 0.93 on
+  1997–98 loans it never saw; gender and age are not inputs, and adverse impact ratios are 0.97 and 0.92.</li>
+<li><strong>Each role sees only what it may.</strong> Masking and row-level security live in Snowflake and are checked as each
+  role on every run; the console enforces the same rules and records every unmasked view.</li>
+</ul>
 <h3 id="wk-the-console">The console</h3>
 <p><strong>▶ <a href="https://ledgerwatch-6ru8.onrender.com">Live console</a></strong> · <a href="https://ledgerwatch-6ru8.onrender.com/api/docs">API docs</a> ·
 <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/console.md">Design and runbook</a></p>
@@ -98,6 +111,7 @@ exactly what a reconciliation has to find.</p>
 <p>Free hosting: after 15 minutes without visitors the first page takes about a minute to wake. Sign in as any of
 the four people; each sees a different slice of the bank.</p>
 </blockquote>
+<figure><img loading="lazy" alt="A 35-second walkthrough: sign in as the analyst, claim and escalate a structuring alert, the reconciliation desk, one account reconciled day by day, and a defaulted loan's score explained input by input" src="https://raw.githubusercontent.com/AshokReddy010/ledgerwatch/main/docs/images/console-walkthrough.gif" /></figure>
 <p>The console is where the bank's people work: an alert queue with case management, an account view with the
 ledger reconciled day by day, a reconciliation desk, and a credit desk that explains every score input by input
 and scores new applications. Each person sees only what their role allows, enforced by the server with the same
@@ -141,10 +155,14 @@ runbook: <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/co
   checks, a CSP and HttpOnly SameSite cookies, rate limiting.</li>
 <li><strong>Frontend:</strong> React and TypeScript with a client generated from the API's OpenAPI schema, hand-drawn SVG charts,
   light and dark themes, keyboard and screen-reader accessible (axe checks every page), works on a phone.</li>
-<li><strong>Tested end to end:</strong> 38 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
-  API. CI then builds and runs the Docker image, and the live app deploys only when everything passes.</li>
+<li><strong>Tested end to end:</strong> 38 API tests on SQLite and PostgreSQL (96% of the API's code covered), unit tests, and 27
+  browser tests against the real API. CI then builds and runs the Docker image, and the live app deploys only when
+  everything passes. A <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/console.md#performance">load test</a> measures 12 ms per request and 103 requests/s on
+  one worker.</li>
+<li><strong>Security:</strong> dependency audits and CodeQL on every change and weekly, Dependabot updates, and a
+  <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/SECURITY.md">security policy</a>. Decisions and their trade-offs are recorded in <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/docs/adr/README.md">docs/adr</a>.</li>
 </ul>
-<h3 id="wk-what-it-found">What it found</h3>
+<h3 id="wk-findings-in-detail">Findings in detail</h3>
 <p><strong>The ledger reconciles, and the differences have one cause.</strong> Rebuilding every account's closing balance from
 its postings, day by day, matches the bank's recorded balance on 217,691 account-days to the crown. The remaining
 days differ by at most 2.80 CZK. Of the 46,522 days on which the gap moved, 44,310 were interest days: the bank
@@ -251,6 +269,9 @@ inputs, and the score passes the four-fifths test for both (adverse impact ratio
   credits a month. The tasks stay suspended and run on demand from CI.</li>
 </ul>
 <h3 id="wk-governance-in-the-warehouse">Governance in the warehouse</h3>
+<p>The Snowflake account is a trial; the <a href="https://github.com/AshokReddy010/ledgerwatch/actions/runs/51379991316">last full Snowflake run</a>
+(23 December 2026) deployed, loaded, built and checked every policy as each role. After the trial the same dbt
+project keeps building and testing on DuckDB in CI.</p>
 <p>Access is enforced by Snowflake policies, not by what a dashboard happens to show:
 <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/snowflake/00_bootstrap.sql"><code>00_bootstrap.sql</code></a> sets up the roles and
 <a href="https://github.com/AshokReddy010/ledgerwatch/blob/main/snowflake/10_governance.sql"><code>10_governance.sql</code></a> the policies.</p>
@@ -359,7 +380,7 @@ python scripts/credit_report.py         # rewrites docs/credit_model.md and its 
 </tr>
 <tr>
 <td><code>docs/</code></td>
-<td>data description, credit model validation, the console's design and runbook</td>
+<td>data description, credit model validation, the console's design, performance and runbook, decision records</td>
 </tr>
 </tbody>
 </table></div></article>

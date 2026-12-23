@@ -1,8 +1,13 @@
 [
  [
   "CI",
-  "Every push and pull request: data      land the bank's files, dbt build with every test, the credit model check, the serving database, and the API's tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app  The live app on Render deploys only after all of these checks pass on main.",
+  "Every push and pull request: data      land the bank's files, dbt build with every test, the credit model check, the serving database, and the API's tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app release-swap  on pull requests: prove the asset swap the publish step uses, on a throwaway draft release  The live app on Render deploys only after all of these checks pass on main.",
   "On every push"
+ ],
+ [
+  "Security",
+  "Dependency and code scanning, on every pull request, on main and every Monday: dependencies  pip-audit on the API's runtime packages and npm audit on the web app's production packages; any known vulnerability fails the check codeql        GitHub's static analysis for Python and TypeScript (results in the Security tab)",
+  "Weekly"
  ],
  [
   "Snowflake",

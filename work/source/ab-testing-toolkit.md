@@ -77,10 +77,10 @@ Detecting a 0.5-point lift instead of a 1-point lift takes 67,496 users per grou
 ```python
 from abkit import sample_size_proportions, duration_days, proportion_test, srm_check
 
-n = sample_size_proportions(baseline=0.12, mde=0.01)      # 17169 per group
-duration_days(n, daily_users=2500)                         # 14 days
+n = sample_size_proportions(baseline=0.12, mde=0.01)  # 17169 per group
+duration_days(n, daily_users=2500)  # 14 days
 
-srm_check(n_control=17169, n_treatment=17169).passed       # True
+srm_check(n_control=17169, n_treatment=17169).passed  # True
 result = proportion_test(2035, 17169, 2249, 17169)
 result.abs_diff, result.ci_low, result.ci_high, result.p_value
 ```
@@ -92,8 +92,8 @@ import pandas as pd
 from abkit import analyse_experiment, render_readout
 
 readout = analyse_experiment(pd.read_csv("data/checkout_experiment.csv"), name="Checkout redesign")
-print(readout.decision)          # Ship
-print(render_readout(readout))   # the full written readout
+print(readout.decision)  # Ship
+print(render_readout(readout))  # the full written readout
 ```
 
 ## Run it yourself

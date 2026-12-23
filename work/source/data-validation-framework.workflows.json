@@ -13,5 +13,10 @@
   "Scheduled validation",
   "Every day at 11:00 UTC.",
   "Daily, 11:00 UTC"
+ ],
+ [
+  "Security",
+  "Dependency and code scanning on every pull request, on main and every Monday. A known vulnerability in a dependency fails the check; CodeQL results appear in the repository's Security tab.",
+  "Weekly"
  ]
 ]

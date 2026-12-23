@@ -6,7 +6,12 @@
  ],
  [
   "Eval",
-  "Daily: run every available GitHub Models model on the benchmark (resumable, so free-tier daily quotas are fine: unfinished questions are picked up the next day), rebuild the report and commit it.",
+  "Daily: run the available models (Groq, or GitHub Models without a Groq key) on the benchmark (resumable, so free-tier daily quotas are fine: unfinished questions are picked up the next day), rebuild the report and commit it.",
   "Daily, 06:23 UTC"
+ ],
+ [
+  "Security",
+  "Dependency and code scanning on every pull request, on main and every Monday. A known vulnerability in a dependency fails the check; CodeQL results appear in the repository's Security tab.",
+  "Weekly"
  ]
 ]

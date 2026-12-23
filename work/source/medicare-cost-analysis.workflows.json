@@ -50,6 +50,11 @@
   "Monthly, day 3"
  ],
  [
+  "Security",
+  "Dependency and code scanning, on every pull request, on main and every Monday: dependencies  pip-audit on a clean install of what the live API runs, npm audit on the web app's production packages; any known vulnerability fails the check codeql        GitHub's static analysis for Python and TypeScript (results in the Security tab)",
+  "Weekly"
+ ],
+ [
   "Serve",
   "After the Databricks pipeline succeeds: download the public, de-identified gold export from the Unity Catalog volume, model it with dbt into DuckDB, test it, publish it as a release asset and redeploy the web app.",
   "Daily, 11:23 UTC"

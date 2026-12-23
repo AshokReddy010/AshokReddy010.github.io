@@ -23,7 +23,9 @@ serves the result as a pseudonymous review desk.
 _Generated from the serving database by `rxsentinel.findings`._
 <!-- RX-FINDINGS:END -->
 
-![The review desk: flagged prescribers for 2024 with the reasons and their position against peers](docs/images/rx-desk.png)
+![A 25-second walkthrough on the real 2024 data: the review desk, filtered to Texas, one prescriber's evidence against 5,253 peers in the same specialty and state, and the industry payments study](docs/images/rx-walkthrough.gif)
+
+> The live desk runs on a free tier: after 15 minutes without visitors the first page takes about a minute to wake.
 
 ## Dashboards
 
@@ -89,6 +91,7 @@ _Generated from the serving database by `rxsentinel.findings`._
 | Causal estimator | recovers an injected effect, flat pre-trends, intervals cover zero when there is no effect |
 | Legacy | the Spark checksum equals Oracle's semantics; seed ordering; extract against a fake cursor |
 | API | filters, sorting, paging, input validation, SQL-in-a-value, no identifiers in payloads |
+| Load ([`load_test.py`](scripts/load_test.py)) | a weighted mix of the reviewer's requests from 20 concurrent clients: no errors, p95 344 ms and 107 requests/s on one worker on the real data ([ADR 013](docs/adr/013-a-sorted-lookup-table-for-one-prescriber.md)); CI runs it on every change |
 | Web (Playwright, desktop and phone) | finding, filters in the URL, year switch, dossier, search, errors, study page, axe accessibility |
 | Airflow | DAG imports, shape, retries and timeouts |
 | Claims (dbt on hand-built RIF files) | every CMS-HCC rule matches CMS's software; adherence exclusions and PDC values; FHIR references resolve; checksum and header contracts stop the build |
@@ -147,7 +150,7 @@ The real pipeline needs a Databricks workspace and an Oracle database; see the [
 The first part of this repository, still maintained: what US hospitals bill Medicare for the same inpatient stay versus
 what they are paid, 2013 onward, modelled with dbt and DuckDB.
 
-**▶ [Interactive dashboard](https://ashokreddy010.github.io/medicare-cost-analysis/)** &nbsp; [dbt docs and lineage](https://ashokreddy010.github.io/medicare-cost-analysis/dbt-docs.html)
+**▶ [Interactive dashboard](https://ashokreddy010.github.io/medicare-cost-analysis/hospitals/)** &nbsp; [dbt docs and lineage](https://ashokreddy010.github.io/medicare-cost-analysis/dbt-docs.html)
 
 What do US hospitals bill Medicare for the same inpatient stay, and what are they actually paid? This project models every public release of CMS's *Medicare Inpatient Hospitals – by Provider and Service* (one row per hospital per diagnosis-related group per year, 2013 onward) into a tested dbt warehouse in DuckDB, and publishes an explorer of the results.
 

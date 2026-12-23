@@ -19,7 +19,7 @@ dashboard and a Power BI report read the same marts.
 > The live app runs on Render's free tier: after 15 minutes without visitors the first page load takes about a
 > minute while the server wakes up.
 
-![Olist Marketplace Intelligence: the overview page](docs/images/overview.png)
+![A 30-second walk through Olist Marketplace Intelligence: the overview and a state filter, one order's delivery timeline, reviews, live lead scoring, the delivery what-if and the data-quality page](docs/images/walkthrough.gif)
 
 | | |
 |:--|:--|
@@ -31,6 +31,21 @@ dashboard and a Power BI report read the same marts.
 | App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests |
 | Reporting | A monthly business review built from the marts by CI: an Excel model (live formulas, a month drop-down, native charts) and an eight-slide PowerPoint deck whose headlines are computed, published to a release |
 | Delivery | GitHub Actions: lint, build and test, end-to-end tests, Docker image, publish to GitHub Container Registry, deploy to Render on every merge |
+
+## What it found
+
+- **Late delivery is what drives bad reviews.** A late order is reviewed 1.93 stars lower than an on-time order from
+  the same seller (95% interval 1.88 to 1.99), and the late share explains 84% of the month-to-month movement in the
+  average review. [The study](analysis/delivery_reviews/study.md)
+- **Almost every sale comes from a new customer.** Only 3.04% of customers ever placed a second order.
+- **Untracked leads are some of the best.** Leads with an unknown origin sign at 16.6% against a 10.5% average, so
+  fixing the tracking comes before any channel budget decision.
+- **A call list that doubles the hit rate.** The lead-scoring model's top 10% of leads signed at 23.0%, 2.18 times the
+  average (ROC AUC 0.69 on the 2,000 most recent leads), using only what is known on the day a lead arrives.
+- **The source data has real defects, reported rather than hidden.** 249 orders whose payments do not match their
+  value, two untranslated categories and one lead that closed before it was first contacted.
+
+Details and methods are in [Findings](#findings).
 
 ## Architecture
 
@@ -118,11 +133,12 @@ Every pull request and every merge to `main` runs all of this in GitHub Actions;
 |:--|:--|--:|
 | Data | dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history | 112 + 4 |
 | Contracts | enforced dbt model contracts; the semantic layer validated against the warehouse | 3 models |
-| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint | 38 |
+| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint; CI fails below 90% line coverage of the API and reporting code (98% today) | 38 |
 | Types | the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed | 1 check |
 | App | ESLint, strict `tsc`, Vitest unit tests | 7 |
 | End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports) | 48 |
 | Image | the production image is built, started read-only as a non-root user, and checked over HTTP | 1 |
+| Load | [`load_test.py`](scripts/load_test.py): the app's request mix, half of it filtered by state, from concurrent clients; CI fails on any error or a p95 over budget. Locally on one worker: 169 requests/s and p95 208 ms at 20 clients, p95 29 ms for a single user | 1 |
 
 Before release the live site was also checked directly: 3,825 requests covering every filter value and 150 random
 combinations (no failures, median 0.40 s on the free instance), more than 3,000 deliberately malformed inputs (none
@@ -187,7 +203,7 @@ reviewed orders.
 
 ## Data quality checks that found something
 
-The project has 80 dbt tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:
+The project has 112 data tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:
 
 | Check | Result |
 |:--|:--|

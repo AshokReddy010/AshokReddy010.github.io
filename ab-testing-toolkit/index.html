@@ -340,7 +340,7 @@ $("#csv").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const
 <div class="wk-sec-head"><h2 id="wk-doc-h">The full write-up</h2><p>Everything in the project's documentation: the findings with their numbers, how it works, how to run it and where its limits are. Kept in step with GitHub every day.</p></div>
 <div class="wk-doc-grid">
 <nav class="wk-toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#wk-what-it-does">What it does</a></li><li><a href="#wk-example-a-checkout-redesign">Example: a checkout redesign</a></li><li><a href="#wk-does-the-toolkit-give-the-right-answers">Does the toolkit give the right answers?</a></li><li><a href="#wk-use-it">Use it</a></li><li><a href="#wk-run-it-yourself">Run it yourself</a></li><li><a href="#wk-decision-rules">Decision rules</a></li><li><a href="#wk-limitations">Limitations</a></li><li><a href="#wk-tools">Tools</a></li></ol>
-<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li></ul></div>
+<div class="wk-auto"><p>Automation</p><ul><li><b>CI</b><span class="when">On every push</span><span>Runs every test on every push and pull request.</span></li><li><b>Security</b><span class="when">Weekly</span><span>Dependency and code scanning on every pull request, on main and every Monday. A known vulnerability in a dependency fails the check; CodeQL results appear in the repository&#x27;s Security tab.</span></li></ul></div>
 <a class="wk-btn" href="https://github.com/AshokReddy010/ab-testing-toolkit" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Repository</a></nav>
 <article class="wk-prose"><p><strong>▶ <a href="https://ashokreddy010.github.io/ab-testing-toolkit/">Experiment Desk: try it in your browser</a></strong>. Plan a test, read out the example experiment (or your own CSV) and run the peeking simulation. The page runs this package itself in Pyodide; your data never leaves the browser.</p>
 <p>A small Python toolkit that takes an experiment from planning to a written decision: how many users the test needs, whether the data can be trusted, whether the change worked, and what to do about it.</p>
@@ -486,10 +486,10 @@ $("#csv").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const
 <h3 id="wk-use-it">Use it</h3>
 <pre><code class="language-python">from abkit import sample_size_proportions, duration_days, proportion_test, srm_check
 
-n = sample_size_proportions(baseline=0.12, mde=0.01)      # 17169 per group
-duration_days(n, daily_users=2500)                         # 14 days
+n = sample_size_proportions(baseline=0.12, mde=0.01)  # 17169 per group
+duration_days(n, daily_users=2500)  # 14 days
 
-srm_check(n_control=17169, n_treatment=17169).passed       # True
+srm_check(n_control=17169, n_treatment=17169).passed  # True
 result = proportion_test(2035, 17169, 2249, 17169)
 result.abs_diff, result.ci_low, result.ci_high, result.p_value
 </code></pre>
@@ -498,8 +498,8 @@ result.abs_diff, result.ci_low, result.ci_high, result.p_value
 from abkit import analyse_experiment, render_readout
 
 readout = analyse_experiment(pd.read_csv(&quot;data/checkout_experiment.csv&quot;), name=&quot;Checkout redesign&quot;)
-print(readout.decision)          # Ship
-print(render_readout(readout))   # the full written readout
+print(readout.decision)  # Ship
+print(render_readout(readout))  # the full written readout
 </code></pre>
 <h3 id="wk-run-it-yourself">Run it yourself</h3>
 <p>Needs Python 3.10 or newer. Commands are for Windows CMD.</p>

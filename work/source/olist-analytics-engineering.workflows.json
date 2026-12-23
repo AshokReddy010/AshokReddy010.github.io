@@ -18,5 +18,10 @@
   "Deploy",
   "On every push to main that passes CI: build the production image, publish it to GitHub Container Registry (ghcr.io), then ask Render to redeploy the live demo from the new image. The Render step runs only when the RENDER_DEPLOY_HOOK secret is set (see docs/RUNBOOK.md).",
   "On every push"
+ ],
+ [
+  "Security",
+  "Dependency and code scanning, on every pull request, on main and every Monday: dependencies  pip-audit on the API's runtime packages, npm audit on the web app's production packages; any known vulnerability fails the check codeql        GitHub's static analysis for Python and TypeScript (results in the Security tab)",
+  "Weekly"
  ]
 ]

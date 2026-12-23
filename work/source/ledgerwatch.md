@@ -13,6 +13,19 @@ turned out. It is the PKDD'99 "Berka" dataset, used here in its original files
 ([description](docs/berka_data_description.pdf)) rather than a cleaned copy, because the original's rounding is
 exactly what a reconciliation has to find.
 
+## What it found
+
+- **The ledger reconciles to the crown on 217,691 account-days.** No gap anywhere exceeds 2.80 CZK, and 44,310 of the
+  46,522 days the gap moved were interest days: the bank rounded each interest posting to 0.1 CZK but kept the
+  balance unrounded.
+- **Monitoring at a volume analysts can work.** Four scenarios raise 319 alerts, with thresholds tuned on a grid
+  rather than guessed: raising the pass-through minimum from 30,000 to 50,000 CZK cut that scenario from 5,040
+  alerts to 156. Cash deposits in this bank stop at 49,999 CZK, so the structuring rule looks just under that line.
+- **The credit scorecard ranks well and treats groups alike.** AUC 0.88 in repeated cross-validation and 0.93 on
+  1997–98 loans it never saw; gender and age are not inputs, and adverse impact ratios are 0.97 and 0.92.
+- **Each role sees only what it may.** Masking and row-level security live in Snowflake and are checked as each
+  role on every run; the console enforces the same rules and records every unmasked view.
+
 ## The console
 
 **▶ [Live console](https://ledgerwatch-6ru8.onrender.com)** · [API docs](https://ledgerwatch-6ru8.onrender.com/api/docs) ·
@@ -20,6 +33,8 @@ exactly what a reconciliation has to find.
 
 > Free hosting: after 15 minutes without visitors the first page takes about a minute to wake. Sign in as any of
 > the four people; each sees a different slice of the bank.
+
+![A 35-second walkthrough: sign in as the analyst, claim and escalate a structuring alert, the reconciliation desk, one account reconciled day by day, and a defaulted loan's score explained input by input](docs/images/console-walkthrough.gif)
 
 The console is where the bank's people work: an alert queue with case management, an account view with the
 ledger reconciled day by day, a reconciliation desk, and a credit desk that explains every score input by input
@@ -44,10 +59,14 @@ runbook: [docs/console.md](docs/console.md).
   checks, a CSP and HttpOnly SameSite cookies, rate limiting.
 - **Frontend:** React and TypeScript with a client generated from the API's OpenAPI schema, hand-drawn SVG charts,
   light and dark themes, keyboard and screen-reader accessible (axe checks every page), works on a phone.
-- **Tested end to end:** 38 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
-  API. CI then builds and runs the Docker image, and the live app deploys only when everything passes.
+- **Tested end to end:** 38 API tests on SQLite and PostgreSQL (96% of the API's code covered), unit tests, and 27
+  browser tests against the real API. CI then builds and runs the Docker image, and the live app deploys only when
+  everything passes. A [load test](docs/console.md#performance) measures 12 ms per request and 103 requests/s on
+  one worker.
+- **Security:** dependency audits and CodeQL on every change and weekly, Dependabot updates, and a
+  [security policy](SECURITY.md). Decisions and their trade-offs are recorded in [docs/adr](docs/adr/README.md).
 
-## What it found
+## Findings in detail
 
 **The ledger reconciles, and the differences have one cause.** Rebuilding every account's closing balance from
 its postings, day by day, matches the bank's recorded balance on 217,691 account-days to the crown. The remaining
@@ -119,6 +138,10 @@ flowchart TB
 
 ## Governance in the warehouse
 
+The Snowflake account is a trial; the [last full Snowflake run](https://github.com/AshokReddy010/ledgerwatch/actions/runs/51379991316)
+(23 December 2026) deployed, loaded, built and checked every policy as each role. After the trial the same dbt
+project keeps building and testing on DuckDB in CI.
+
 Access is enforced by Snowflake policies, not by what a dashboard happens to show:
 [`00_bootstrap.sql`](snowflake/00_bootstrap.sql) sets up the roles and
 [`10_governance.sql`](snowflake/10_governance.sql) the policies.
@@ -179,4 +202,4 @@ On Snowflake, run once as `ACCOUNTADMIN`: `snowflake/00_bootstrap.sql`, then the
 | `tests/` | singular tests: published loan counts, ledger drift limit, no look-ahead in credit features, alert volumes |
 | `app/` | the console's API: roles and masking, case workflow, migrations, tests |
 | `web/` | the console's web app, its unit and browser tests |
-| `docs/` | data description, credit model validation, the console's design and runbook |
+| `docs/` | data description, credit model validation, the console's design, performance and runbook, decision records |
