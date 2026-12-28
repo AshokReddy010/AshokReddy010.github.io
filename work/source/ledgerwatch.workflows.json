@@ -1,7 +1,7 @@
 [
  [
   "CI",
-  "Every push and pull request: data      land the bank's files, dbt build with every test, the credit model check, the serving database, and the API's tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app release-swap  on pull requests: prove the asset swap the publish step uses, on a throwaway draft release  The live app on Render deploys only after all of these checks pass on main.",
+  "Every push and pull request: data      land the bank's files, dbt build with every test, the credit model check, the serving database, and the API's tests on SQLite and on PostgreSQL web       lint, typecheck, unit tests, production build, then browser tests against the real API image     build the production Docker image and check the running container answers publish   on main, once everything above passed: publish the tested serving database for the live app release-swap  on pull requests: prove the asset swap the publish step uses, on a throwaway draft release slim      on pull requests: build only the dbt models a change touches, and everything downstream of them, on a copy of main's warehouse (state:modified+), the way a production dbt CI runs  The live app on Render deploys only after all of these checks pass on main.",
   "On every push"
  ],
  [
