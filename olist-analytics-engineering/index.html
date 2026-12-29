@@ -74,11 +74,11 @@ footer p { margin: 0; max-width: 85ch; }
 <div>
 <p class="wk-area"><b>Full applications</b></p>
 <h1 class="wk-title" id="wk-title">Olist Marketplace Intelligence: Analytics Engineering</h1>
-<p class="wk-dek">Raw Olist e-commerce and marketing files modelled with dbt into a tested star schema in DuckDB, metrics defined once in the dbt semantic layer, and a FastAPI service serving a 13-page React app for running the marketplace, with a monthly Excel and PowerPoint business review built by CI.</p>
+<p class="wk-dek">Raw Olist e-commerce and marketing files modelled with dbt into a tested star schema in DuckDB, metrics defined once in the dbt semantic layer, and a FastAPI service serving a 13-page React app for running the marketplace, with review search over a governed corpus of customer comments and a monthly Excel and PowerPoint business review built by CI.</p>
 <div class="wk-actions"><a class="wk-btn primary" href="#live">Open the live app <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v9.5m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="wk-btn" href="https://github.com/AshokReddy010/olist-analytics-engineering" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.7 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg> Code on GitHub</a></div>
 <ul class="wk-tags" aria-label="Built with"><li>dbt</li><li>DuckDB</li><li>MetricFlow</li><li>SQL</li><li>Python</li><li>FastAPI</li><li>React</li><li>TypeScript</li><li>R</li><li>Power BI</li><li>GitHub Actions</li></ul>
 </div>
-<div class="wk-spec" role="complementary" aria-label="Key facts"><p class="wk-spec-h">Key facts</p><dl><div><dt>Models</dt><dd>31 (staging, intermediate, marts)</dd></div><div><dt>Data tests</dt><dd>112, plus 4 unit tests</dd></div><div><dt>Metrics</dt><dd>13 in the semantic layer</dd></div><div><dt>API</dt><dd>40 endpoints, 38 tests</dd></div><div><dt>App</dt><dd>13 pages, 48 browser tests</dd></div><div><dt>Orders</dt><dd>99,441</dd></div><div><dt>ML</dt><dd>lead scoring, AUC 0.69</dd></div></dl></div>
+<div class="wk-spec" role="complementary" aria-label="Key facts"><p class="wk-spec-h">Key facts</p><dl><div><dt>Models</dt><dd>32 (staging, intermediate, marts)</dd></div><div><dt>Data tests</dt><dd>121, plus 4 unit tests</dd></div><div><dt>Metrics</dt><dd>13 in the semantic layer</dd></div><div><dt>API</dt><dd>41 endpoints, 47 tests</dd></div><div><dt>App</dt><dd>13 pages, 49 browser tests</dd></div><div><dt>Review search</dt><dd>41,438 comments, 75% precision at 10</dd></div><div><dt>Orders</dt><dd>99,441</dd></div><div><dt>ML</dt><dd>lead scoring, AUC 0.69</dd></div></dl></div>
 </div></div>
 <div class="wk-strip" id="live"><div class="wk-wrap"><b>Dashboard</b><span class="wk-meta">Built from the dbt marts</span><span class="wk-meta">Live app deployed on every merge</span><nav class="wk-jump" aria-label="On this page"><a href="#wk-notes">Case notes</a><a href="#wk-doc">Full write-up</a></nav></div></div>
 <!-- /wk:top --><div class="wrap">
@@ -229,7 +229,7 @@ fetch("data/olist.json").then((r) => r.json()).then((d) => {
 <!-- wk:bottom -->
 <div class="wk-notes" id="wk-notes" role="region" aria-labelledby="wk-notes-h"><div class="wk-wrap">
 <div class="wk-notes-head"><h2 id="wk-notes-h">Case notes</h2><p>A marketplace needs to know which marketing channels bring sellers who actually sign, whether customers come back after their first order, and which new leads the sales team should call first. The raw data is ten separate files that cannot answer any of that until it is cleaned, joined and tested.</p></div>
-<div class="wk-grid"><div class="wk-note"><h3>Approach</h3><ul><li><b>Model:</b> 31 dbt models in staging, intermediate and mart layers, a star schema with a date dimension, and a snapshot feeding a type 2 seller history.</li><li><b>Metrics:</b> 13 business metrics defined once in the dbt semantic layer and served to every consumer.</li><li><b>Serve:</b> FastAPI with 40 typed endpoints and a read-only DuckDB serving database; a 13-page React and TypeScript app with types generated from the API.</li><li><b>Quality and delivery:</b> 112 data tests, enforced model contracts and a reconciliation test; CI runs end-to-end tests, builds the Docker image and deploys on every merge.</li></ul></div><div class="wk-note wide"><h3>Architecture</h3><div class="wk-flow"><div class="stage"><div class="box"><b>Raw CSV files</b><span>10 Olist tables</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>dbt on DuckDB</b><span>31 models, 112 tests, SCD2</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Semantic layer</b><span>13 metrics, MetricFlow</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>FastAPI and React</b><span>13-page app on Render</span></div><div class="box"><b>Business review</b><span>Excel and PowerPoint by CI</span></div></div></div></div><div class="wk-note"><h3>What I found</h3><ul><li><b>Funnel:</b> 8,000 leads became 842 signed sellers (10.5%), and 379 of those went on to make a sale.</li><li><b>Channels:</b> paid search closes at 12.3%, social at 5.6%. Leads with an untracked origin close best at 16.6%, so fixing the tracking is the first recommendation.</li><li><b>Retention:</b> only 3.04% of 94,990 customers ever placed a second order, so sales depend on new customers.</li><li><b>Lead scoring:</b> tested on the 2,000 most recent leads, the top 10% of scores close at 23.0% against a 10.5% average (2.18x).</li><li><b>Delivery:</b> a late order is reviewed 1.93 stars lower than an on-time order from the same seller (95% interval 1.88 to 1.99), shown in an R study.</li></ul></div><div class="wk-note"><h3>What the tests caught</h3><ul><li><b>Payments:</b> 249 of 98,665 orders (0.25%) do not match their order value by more than 1.00.</li><li><b>Translations:</b> 2 product categories are missing an English name.</li><li><b>Dates:</b> 1 signed lead has a close date before its first contact date.</li></ul></div></div>
+<div class="wk-grid"><div class="wk-note"><h3>Approach</h3><ul><li><b>Model:</b> 32 dbt models in staging, intermediate and mart layers, a star schema with a date dimension, and a snapshot feeding a type 2 seller history.</li><li><b>Metrics:</b> 13 business metrics defined once in the dbt semantic layer and served to every consumer.</li><li><b>Serve:</b> FastAPI with 41 typed endpoints and a read-only DuckDB serving database; a 13-page React and TypeScript app with types generated from the API.</li><li><b>Review search:</b> one dbt model is the only text that may be retrieved, with phone numbers, tax ids, invoice numbers and links redacted and a test that fails the build if any remain; BM25 ranking over stemmed Portuguese, each answer citing its order.</li><li><b>Quality and delivery:</b> 121 data tests, enforced model contracts and a reconciliation test; Slim CI on pull requests; CI runs end-to-end tests, builds the Docker image and deploys on every merge.</li></ul></div><div class="wk-note wide"><h3>Architecture</h3><div class="wk-flow"><div class="stage"><div class="box"><b>Raw CSV files</b><span>10 Olist tables</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>dbt on DuckDB</b><span>32 models, 121 tests, SCD2</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>Semantic layer</b><span>13 metrics, MetricFlow</span></div></div><div class="arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stage"><div class="box"><b>FastAPI and React</b><span>13-page app on Render</span></div><div class="box"><b>Business review</b><span>Excel and PowerPoint by CI</span></div></div></div></div><div class="wk-note"><h3>What I found</h3><ul><li><b>Funnel:</b> 8,000 leads became 842 signed sellers (10.5%), and 379 of those went on to make a sale.</li><li><b>Channels:</b> paid search closes at 12.3%, social at 5.6%. Leads with an untracked origin close best at 16.6%, so fixing the tracking is the first recommendation.</li><li><b>Retention:</b> only 3.04% of 94,990 customers ever placed a second order, so sales depend on new customers.</li><li><b>Lead scoring:</b> tested on the 2,000 most recent leads, the top 10% of scores close at 23.0% against a 10.5% average (2.18x).</li><li><b>Delivery:</b> a late order is reviewed 1.93 stars lower than an on-time order from the same seller (95% interval 1.88 to 1.99), shown in an R study.</li><li><b>Review search:</b> asked “o produto não chegou” (the product never arrived), the top 50 reviews average 1.3 stars and 81% of those with a delivery date arrived late. Ranked search puts a relevant review in 75% of its first 10 results against 28% for the old phrase search; two fancier semantic methods measured worse, so BM25 is the default.</li></ul></div><div class="wk-note"><h3>What the tests caught</h3><ul><li><b>Payments:</b> 249 of 98,665 orders (0.25%) do not match their order value by more than 1.00.</li><li><b>Translations:</b> 2 product categories are missing an English name.</li><li><b>Dates:</b> 1 signed lead has a close date before its first contact date.</li></ul></div></div>
 </div></div>
 <div class="wk-gallery" role="region" aria-labelledby="wk-gal-h"><div class="wk-wrap"><div class="wk-sec-head"><h2 id="wk-gal-h">In pictures</h2><p>Screens from the live page and the analysis. Select one to see it full size.</p></div><div class="wk-figs n3"><figure><a href="/ol-app-overview.jpg" target="_blank" rel="noopener"><img src="/ol-app-overview.jpg" alt="The app&#x27;s overview page" loading="lazy"></a><figcaption>The app&#x27;s overview page</figcaption></figure><figure><a href="/ol-app-leads.jpg" target="_blank" rel="noopener"><img src="/ol-app-leads.jpg" alt="Lead scoring, served live" loading="lazy"></a><figcaption>Lead scoring, served live</figcaption></figure><figure><a href="/ol-app-forecast.jpg" target="_blank" rel="noopener"><img src="/ol-app-forecast.jpg" alt="Forecast and what-if" loading="lazy"></a><figcaption>Forecast and what-if</figcaption></figure><figure><a href="/ol-late.jpg" target="_blank" rel="noopener"><img src="/ol-late.jpg" alt="Late deliveries and reviews" loading="lazy"></a><figcaption>Late deliveries and reviews</figcaption></figure></div></div></div>
 <div class="wk-doc" id="wk-doc" role="region" aria-labelledby="wk-doc-h"><div class="wk-wrap">
@@ -259,7 +259,7 @@ minute while the server wakes up.</p>
 <tbody>
 <tr>
 <td style="text-align: left;">Warehouse</td>
-<td style="text-align: left;">dbt Core 1.12 on DuckDB: 31 models in staging, intermediate and mart layers, a star schema with a date dimension</td>
+<td style="text-align: left;">dbt Core 1.12 on DuckDB: 32 models in staging, intermediate and mart layers, a star schema with a date dimension</td>
 </tr>
 <tr>
 <td style="text-align: left;">History</td>
@@ -267,7 +267,7 @@ minute while the server wakes up.</p>
 </tr>
 <tr>
 <td style="text-align: left;">Quality</td>
-<td style="text-align: left;">112 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting</td>
+<td style="text-align: left;">121 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting</td>
 </tr>
 <tr>
 <td style="text-align: left;">Metrics</td>
@@ -275,11 +275,15 @@ minute while the server wakes up.</p>
 </tr>
 <tr>
 <td style="text-align: left;">Serving</td>
-<td style="text-align: left;">FastAPI with 40 typed endpoints in 13 routers and shared global filters, 38 API tests, a read-only DuckDB serving database</td>
+<td style="text-align: left;">FastAPI with 41 typed endpoints in 13 routers and shared global filters, 47 API tests, a read-only DuckDB serving database</td>
 </tr>
 <tr>
 <td style="text-align: left;">App</td>
-<td style="text-align: left;">React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests</td>
+<td style="text-align: left;">React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 49 Playwright end-to-end and axe accessibility tests</td>
+</tr>
+<tr>
+<td style="text-align: left;">Search</td>
+<td style="text-align: left;">Review search over a governed corpus: 41,438 customer comments with personal data redacted and tested, ranked by BM25 over stemmed Portuguese, each answer citing its orders; measured against the original search in CI</td>
 </tr>
 <tr>
 <td style="text-align: left;">Reporting</td>
@@ -301,6 +305,10 @@ minute while the server wakes up.</p>
   fixing the tracking comes before any channel budget decision.</li>
 <li><strong>A call list that doubles the hit rate.</strong> The lead-scoring model's top 10% of leads signed at 23.0%, 2.18 times the
   average (ROC AUC 0.69 on the 2,000 most recent leads), using only what is known on the day a lead arrives.</li>
+<li><strong>Customers say what went wrong, and search can now find it.</strong> Asked "o produto não chegou" (the product never
+  arrived), the top 50 reviews average 1.3 stars, and 81% of those with a delivery date arrived late. Ranked search
+  puts a relevant review in 75% of its first 10 results, against 28% for the original phrase search, which found
+  nothing for 8 of 22 test questions. <a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/review_search.md">Review search</a></li>
 <li><strong>The source data has real defects, reported rather than hidden.</strong> 249 orders whose payments do not match their
   value, two untranslated categories and one lead that closed before it was first contacted.</li>
 </ul>
@@ -318,7 +326,7 @@ minute while the server wakes up.</p>
     sem --&gt; store[build_metric_store.py]
     marts --&gt; store
     store --&gt; serving[(serving DuckDB&lt;br/&gt;read-only)]
-    serving --&gt; api[FastAPI&lt;br/&gt;40 endpoints]
+    serving --&gt; api[FastAPI&lt;br/&gt;41 endpoints]
     api --&gt; ui[React app&lt;br/&gt;13 pages]
     ui --&gt; render[Render&lt;br/&gt;live demo]
     marts --&gt; web[Static dashboard]
@@ -418,17 +426,22 @@ report, and on demand with a month.</p>
 <tr>
 <td style="text-align: left;">Data</td>
 <td style="text-align: left;">dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history</td>
-<td style="text-align: right;">112 + 4</td>
+<td style="text-align: right;">121 + 4</td>
 </tr>
 <tr>
 <td style="text-align: left;">Contracts</td>
 <td style="text-align: left;">enforced dbt model contracts; the semantic layer validated against the warehouse</td>
-<td style="text-align: right;">3 models</td>
+<td style="text-align: right;">4 models</td>
 </tr>
 <tr>
 <td style="text-align: left;">API</td>
 <td style="text-align: left;">contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint; CI fails below 90% line coverage of the API and reporting code (98% today)</td>
-<td style="text-align: right;">38</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr>
+<td style="text-align: left;">Search</td>
+<td style="text-align: left;">review search precision at 10 on 22 questions judged by the orders' facts must stay at or above 65%, 3× the base rate and above the original search; no indexed passage may contain personal data</td>
+<td style="text-align: right;">2 checks</td>
 </tr>
 <tr>
 <td style="text-align: left;">Types</td>
@@ -442,8 +455,13 @@ report, and on demand with a month.</p>
 </tr>
 <tr>
 <td style="text-align: left;">End to end</td>
-<td style="text-align: left;">Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports)</td>
-<td style="text-align: right;">48</td>
+<td style="text-align: left;">Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports, asking the reviews)</td>
+<td style="text-align: right;">49</td>
+</tr>
+<tr>
+<td style="text-align: left;">Slim CI</td>
+<td style="text-align: left;">on pull requests, a separate job builds only the dbt models a change touches and everything downstream (<code>state:modified+</code>), against main's manifest and a copy of main's warehouse; the full rebuild still runs</td>
+<td style="text-align: right;">1 job</td>
 </tr>
 <tr>
 <td style="text-align: left;">Image</td>
@@ -534,7 +552,7 @@ reviewed orders.</p>
   findings drift from the committed write-up (<a href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/github/workflows/delivery-study.yml">workflow</a>).</li>
 </ul>
 <h3 id="wk-data-quality-checks-that-found-something">Data quality checks that found something</h3>
-<p>The project has 112 data tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:</p>
+<p>The project has 121 data tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:</p>
 <div class="wk-table"><table>
 <thead>
 <tr>
@@ -642,11 +660,11 @@ snapshots the seller table after each batch, the way a nightly <code>dbt snapsho
 <tbody>
 <tr>
 <td style="text-align: left;">Data tests</td>
-<td style="text-align: right;">112</td>
+<td style="text-align: right;">121</td>
 <td style="text-align: left;">keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps</td>
 </tr>
 <tr>
-<td style="text-align: left;">Reconciliation (of the 112)</td>
+<td style="text-align: left;">Reconciliation (of the 121)</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: left;">item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test <code>reconciles_to</code>)</td>
 </tr>
@@ -756,7 +774,7 @@ reporting, not hiding:</p>
 </table></div>
 <p><code>scripts/build_metric_store.py</code> asks MetricFlow for every metric by month, quarter and year, with and without each
 breakdown, and stores the answers (10,035 values) and the SQL MetricFlow generates in <code>serving/olist_serving.duckdb</code>.</p>
-<p>The API has 40 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
+<p>The API has 41 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
 funnel, forecast, metrics, quality, search). Every list endpoint takes the same global filters (<code>start</code>, <code>end</code>,
 <code>state</code>, <code>category</code>, <code>payment_type</code>); the full reference is at <code>/docs</code> and in the app's About page. A few examples:</p>
 <div class="wk-table"><table>
@@ -852,7 +870,11 @@ Power BI in <code>exports/</code>).</p>
 </tr>
 <tr>
 <td style="text-align: left;"><code>scripts/</code></td>
-<td style="text-align: left;">history replay, serving-database build, exports and lead scoring</td>
+<td style="text-align: left;">history replay, serving-database build, the review search index, exports and lead scoring</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>analysis/</code></td>
+<td style="text-align: left;">the delivery and reviews study (R) and the review search evaluation</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>docs/</code></td>
